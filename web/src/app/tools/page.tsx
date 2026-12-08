@@ -2,7 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Lock, Sparkles, Wand2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bookmark,
+  Check,
+  Copy,
+  Lock,
+  Send,
+  Sparkles,
+} from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 
 interface ToolInfo {
@@ -13,15 +21,40 @@ interface ToolInfo {
   fields: string[];
 }
 
+const QUICK_PRESETS = [
+  {
+    label: '30s Espresso Ad',
+    toolKey: 'video-script',
+    prompt: '30-second dark moody iced espresso commercial for Instagram Reels targeting coffee lovers',
+  },
+  {
+    label: 'Veo Macro Orbit',
+    toolKey: 'video-prompt',
+    prompt: '85mm macro orbital sweep around a titanium smartwatch with soft rim lighting at 60fps',
+  },
+  {
+    label: 'Viral Shorts Hook',
+    toolKey: 'video-idea',
+    prompt: '5 high-retention YouTube Shorts concepts for a new AI video creator channel',
+  },
+  {
+    label: 'E-Commerce Promo',
+    toolKey: 'ad-script',
+    prompt: 'High-converting 15s product launch commercial for wireless studio earbuds',
+  },
+];
+
 export default function ToolsPage() {
   const { openAppInvite } = useApp();
   const [tools, setTools] = useState<ToolInfo[]>([]);
   const [activeKey, setActiveKey] = useState('video-script');
-  const [inputs, setInputs] = useState<Record<string, string>>({});
+  const [promptInput, setPromptInput] = useState('');
   const [aiConfigured, setAiConfigured] = useState(false);
   const [fullUnlocked, setFullUnlocked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
   const [setupInfo, setSetupInfo] = useState<string[] | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -40,8 +73,9 @@ export default function ToolsPage() {
 
   const currentTool = tools.find((t) => t.key === activeKey);
 
-  async function handleRunTool(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleGenerate(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (!promptInput.trim()) return;
     setLoading(true);
     setOutput(null);
     setSetupInfo(null);
@@ -50,7 +84,10 @@ export default function ToolsPage() {
       const res = await fetch('/api/ai/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ toolKey: activeKey, inputs }),
+        body: JSON.stringify({
+          toolKey: activeKey,
+          inputs: { prompt: promptInput.trim() },
+        }),
       });
       const data = await res.json();
       if (res.status === 403 && data.code === 'APP_ONLY_FEATURE') {
@@ -73,35 +110,44 @@ export default function ToolsPage() {
     }
   }
 
+  async function handleCopy() {
+    if (!output) return;
+    await navigator.clipboard.writeText(output);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  function handleSaveLocal() {
+    if (!output) return;
+    const prev = JSON.parse(localStorage.getItem('avm-saved-generations') || '[]') as Array<unknown>;
+    localStorage.setItem(
+      'avm-saved-generations',
+      JSON.stringify([{ tool: activeKey, prompt: promptInput, output, at: new Date().toISOString() }, ...prev])
+    );
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 1800);
+  }
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-400">AI Creator Tools</p>
-          <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
-            11 AI Tools — Real Configurable AI API
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-            Try 3 starter preview tools on the web. All 11 creator tools unlock free inside the Android App. Zero fake hardcoded AI responses.
-          </p>
+    <div className="avm-fade-in mx-auto flex min-h-[82vh] max-w-4xl flex-col justify-between px-4 py-10 sm:px-6">
+      <div>
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">AI Studio</h1>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Pick a tool or 1-click preset below, then enter your idea in the bar.
+            </p>
+          </div>
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            {aiConfigured ? 'Live AI Connected' : 'Setup Required in Admin'}
+          </span>
         </div>
 
-        <span
-          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-            aiConfigured
-              ? 'bg-emerald-500/15 text-emerald-300'
-              : 'bg-amber-500/15 text-amber-300'
-          }`}
-        >
-          {aiConfigured ? 'Live AI API Connected' : 'AI API Setup Required in Admin'}
-        </span>
-      </div>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        {/* Tool Selector */}
-        <div className="space-y-2 lg:col-span-4">
+        {/* Horizontal Scrollable Pill-Chips for 11 Tools */}
+        <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
           {tools.map((tool) => {
-            const isLocked = !fullUnlocked && !tool.webPreviewAllowed;
+            const locked = !fullUnlocked && !tool.webPreviewAllowed;
             const selected = tool.key === activeKey;
             return (
               <button
@@ -109,104 +155,132 @@ export default function ToolsPage() {
                 type="button"
                 onClick={() => {
                   setActiveKey(tool.key);
-                  setInputs({});
-                  setOutput(null);
                   setSetupInfo(null);
                   setErrorMsg(null);
                 }}
-                className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition ${
                   selected
-                    ? 'avm-surface-elevated border-violet-400'
-                    : 'avm-surface hover:border-[var(--border-strong)]'
+                    ? 'avm-gradient-btn font-semibold'
+                    : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <div>
-                  <p className="text-sm font-bold">{tool.title}</p>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    {tool.webPreviewAllowed ? 'Free Web Preview' : 'Android App Exclusive'}
-                  </p>
-                </div>
-                {isLocked ? (
-                  <Lock className="h-4 w-4 shrink-0 text-violet-400" />
-                ) : (
-                  <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
-                )}
+                {locked && <Lock className="h-3 w-3 opacity-75" />}
+                <span>{tool.title.replace(' Generator', '')}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Active Tool Panel */}
-        <div className="lg:col-span-8">
-          <form onSubmit={handleRunTool} className="avm-surface rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl font-extrabold">{currentTool?.title || 'Select a Tool'}</h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">{currentTool?.description}</p>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {(currentTool?.fields || []).map((field) => (
-                <div key={field}>
-                  <label className="mb-1.5 block text-xs font-semibold capitalize">
-                    {field.replace(/([A-Z])/g, ' $1')}
-                  </label>
-                  <input
-                    required
-                    value={inputs[field] || ''}
-                    onChange={(e) => setInputs((prev) => ({ ...prev, [field]: e.target.value }))}
-                    placeholder={`Enter ${field}...`}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3.5 py-2.5 text-sm outline-none focus:border-violet-400"
-                  />
-                </div>
-              ))}
-            </div>
-
+        {/* 1-Click Prompt Presets */}
+        <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="shrink-0 text-[11px] font-medium text-[var(--text-muted)]">Presets:</span>
+          {QUICK_PRESETS.map((preset) => (
             <button
-              type="submit"
-              disabled={loading}
-              className="avm-gradient-btn mt-6 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
+              key={preset.label}
+              type="button"
+              onClick={() => {
+                setActiveKey(preset.toolKey);
+                setPromptInput(preset.prompt);
+              }}
+              className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-transparent px-3 py-1 text-[11px] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
-              <Wand2 className="h-4 w-4" />
-              {loading ? 'Generating...' : 'Run AI Generator'}
+              {preset.label}
             </button>
+          ))}
+        </div>
 
-            {setupInfo && (
-              <div className="mt-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5">
-                <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
-                  <AlertTriangle className="h-4 w-4" />
-                  AI API Key Not Configured Yet
-                </div>
-                <ul className="mt-2 space-y-1.5 text-xs text-[var(--text-secondary)]">
-                  {setupInfo.map((line) => (
-                    <li key={line}>• {line}</li>
-                  ))}
-                </ul>
-                <Link
-                  href="/admin"
-                  className="mt-3 inline-block text-xs font-semibold text-blue-400 hover:underline"
-                >
-                  Configure AI Provider in Admin Dashboard →
-                </Link>
-              </div>
-            )}
-
-            {errorMsg && (
-              <div className="mt-5 rounded-2xl bg-rose-500/15 p-4 text-xs text-rose-300">
-                {errorMsg}
-              </div>
-            )}
-
+        {/* Large Clean Output Card */}
+        <div className="avm-surface mt-6 min-h-[300px] p-6 sm:p-8">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
+              {currentTool?.title || 'Generator Output'}
+            </span>
             {output && (
-              <div className="mt-6 rounded-2xl border border-[var(--border-strong)] bg-black/30 p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                  Generated Output
-                </p>
-                <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-relaxed text-[var(--text-primary)]">
-                  {output}
-                </pre>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-[var(--border-strong)]"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveLocal}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-[var(--border-strong)]"
+                >
+                  <Bookmark className="h-3.5 w-3.5" />
+                  {savedNotice ? 'Saved' : 'Save'}
+                </button>
               </div>
             )}
-          </form>
+          </div>
+
+          {loading ? (
+            <div className="mt-6 space-y-3">
+              <div className="h-4 w-2/3 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+              <div className="h-4 w-full animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+              <div className="h-4 w-5/6 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+              <div className="h-4 w-1/2 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+            </div>
+          ) : setupInfo ? (
+            <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+                <AlertTriangle className="h-4 w-4" />
+                AI API Key Not Configured Yet
+              </div>
+              <ul className="mt-2.5 space-y-1.5 text-xs text-[var(--text-secondary)]">
+                {setupInfo.map((line) => (
+                  <li key={line}>• {line}</li>
+                ))}
+              </ul>
+              <Link href="/admin" className="mt-3 inline-block text-xs font-medium text-violet-400 hover:underline">
+                Open Admin AI Settings →
+              </Link>
+            </div>
+          ) : errorMsg ? (
+            <div className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-300">
+              {errorMsg}
+            </div>
+          ) : output ? (
+            <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-[var(--text-primary)]">
+              {output}
+            </pre>
+          ) : (
+            <div className="flex h-52 flex-col items-center justify-center text-center">
+              <Sparkles className="h-6 w-6 text-[var(--text-muted)]" />
+              <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">
+                {currentTool?.description || 'Ready to generate.'}
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Type your topic or select a preset above.
+              </p>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Bottom Clean Media-Player Style Prompt Input Bar */}
+      <form
+        onSubmit={handleGenerate}
+        className="avm-surface-elevated sticky bottom-4 mt-6 flex items-center gap-2 p-2 pl-4 shadow-2xl"
+      >
+        <input
+          value={promptInput}
+          onChange={(e) => setPromptInput(e.target.value)}
+          placeholder={`Describe your ${currentTool?.title.replace(' Generator', '').toLowerCase() || 'idea'}...`}
+          className="flex-1 bg-transparent py-2.5 text-sm outline-none placeholder:text-[var(--text-muted)]"
+        />
+        <button
+          type="submit"
+          disabled={loading || !promptInput.trim()}
+          className="avm-gradient-btn inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-semibold disabled:opacity-40"
+        >
+          <Send className="h-3.5 w-3.5" />
+          Generate
+        </button>
+      </form>
     </div>
   );
 }

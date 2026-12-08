@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 class AvmTheme {
-  static const Color bgDark = Color(0xFF070913);
-  static const Color cardDark = Color(0xFF11182D);
-  static const Color elevatedDark = Color(0xFF17203A);
+  static const Color bgDark = Color(0xFF09090B);
+  static const Color cardDark = Color(0xFF121216);
+  static const Color borderDark = Color(0xFF27272A);
+  static const Color elevatedDark = Color(0xFF18181D);
   static const Color purple = Color(0xFF8B5CF6);
   static const Color blue = Color(0xFF3B82F6);
-  static const Color cyan = Color(0xFF06B6D4);
 
   static ThemeData darkTheme() {
     return ThemeData(
@@ -14,38 +14,33 @@ class AvmTheme {
       useMaterial3: true,
       scaffoldBackgroundColor: bgDark,
       colorScheme: const ColorScheme.dark(
-        primary: purple,
-        secondary: blue,
+        primary: Color(0xFFFAFAFA),
+        secondary: purple,
         surface: cardDark,
       ),
       cardTheme: CardThemeData(
         color: cardDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: purple.withValues(alpha: 0.22)),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: borderDark, width: 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF0C1224),
+        fillColor: cardDark,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: purple.withValues(alpha: 0.25)),
+          borderSide: const BorderSide(color: borderDark, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: purple.withValues(alpha: 0.2)),
+          borderSide: const BorderSide(color: borderDark, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: purple, width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFF52525B), width: 1.2),
         ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xFF0B1020),
-        indicatorColor: purple.withValues(alpha: 0.24),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );
   }
@@ -54,18 +49,18 @@ class AvmTheme {
     return ThemeData(
       brightness: Brightness.light,
       useMaterial3: true,
-      scaffoldBackgroundColor: const Color(0xFFF6F8FF),
+      scaffoldBackgroundColor: const Color(0xFFFAFAFA),
       colorScheme: const ColorScheme.light(
-        primary: Color(0xFF7C3AED),
-        secondary: blue,
+        primary: Color(0xFF09090B),
+        secondary: purple,
         surface: Colors.white,
       ),
       cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: blue.withValues(alpha: 0.16)),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
         ),
       ),
     );

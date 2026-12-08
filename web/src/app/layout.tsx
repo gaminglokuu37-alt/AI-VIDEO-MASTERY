@@ -48,8 +48,10 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
         <AppProvider>
           <SiteHeader />
-          <main className="min-h-[75vh]">{children}</main>
-          <SiteFooter />
+          <div className="lg:pl-16">
+            <main className="min-h-[82vh]">{children}</main>
+            <SiteFooter />
+          </div>
         </AppProvider>
       </body>
     </html>

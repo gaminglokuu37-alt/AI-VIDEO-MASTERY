@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/services/api_client.dart';
 
 class ExploreTab extends StatefulWidget {
@@ -27,6 +28,8 @@ class _ExploreTabState extends State<ExploreTab> {
   List<dynamic> _categories = [];
   List<dynamic> _prompts = [];
   List<dynamic> _services = [];
+  List<dynamic> _orders = [];
+  List<dynamic> _projects = [];
   bool _loading = true;
 
   @override
@@ -42,11 +45,23 @@ class _ExploreTabState extends State<ExploreTab> {
         widget.api.fetchPrompts(category: _selectedCat, search: _searchCtrl.text.trim()),
         widget.api.fetchServices(),
       ]);
+      List<dynamic> orders = [];
+      List<dynamic> projects = [];
+      if (widget.api.authToken != null) {
+        final [ordRes, prjRes] = await Future.wait([
+          widget.api.fetchOrders(),
+          widget.api.fetchProjects(),
+        ]);
+        orders = (ordRes['orders'] as List<dynamic>?) ?? [];
+        projects = (prjRes['projects'] as List<dynamic>?) ?? [];
+      }
       if (mounted) {
         setState(() {
           _prompts = (prmRes['prompts'] as List<dynamic>?) ?? [];
           _categories = (prmRes['categories'] as List<dynamic>?) ?? [];
           _services = (srvRes['services'] as List<dynamic>?) ?? [];
+          _orders = orders;
+          _projects = projects;
         });
       }
     } finally {
@@ -64,33 +79,10 @@ class _ExploreTabState extends State<ExploreTab> {
       final full = res['fullPrompt']?.toString() ?? prompt['fullPrompt']?.toString() ?? '';
       await Clipboard.setData(ClipboardData(text: full));
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Full Master Prompt copied to clipboard!')),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Prompt copied!')));
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
-    }
-  }
-
-  Future<void> _toggleFav(String id) async {
-    if (widget.user == null) {
-      widget.onRequireAuth();
-      return;
-    }
-    try {
-      final res = await widget.api.toggleFavorite('prompt', id);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['favorited'] == true ? 'Saved to Favorites' : 'Removed from Favorites')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -98,32 +90,43 @@ class _ExploreTabState extends State<ExploreTab> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Row(
+        // Horizontal scrollable section pill-chips
+        SizedBox(
+          height: 54,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             children: [
-              Expanded(
-                child: SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'prompts', label: Text('Prompt Store')),
-                    ButtonSegment(value: 'services', label: Text('Services (11)')),
-                  ],
-                  selected: {_section},
-                  onSelectionChanged: (s) => setState(() => _section = s.first),
-                ),
+              ChoiceChip(
+                label: const Text('Prompts'),
+                selected: _section == 'prompts',
+                onSelected: (_) => setState(() => _section = 'prompts'),
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('Services'),
+                selected: _section == 'services',
+                onSelected: (_) => setState(() => _section = 'services'),
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: Text('Projects (${_projects.length})'),
+                selected: _section == 'projects',
+                onSelected: (_) => setState(() => _section = 'projects'),
               ),
             ],
           ),
         ),
+
         if (_section == 'prompts') ...[
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
             child: TextField(
               controller: _searchCtrl,
               decoration: InputDecoration(
-                hintText: 'Search 11 prompt categories...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(icon: const Icon(Icons.arrow_forward), onPressed: _load),
+                hintText: 'Search prompts...',
+                prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                suffixIcon: IconButton(icon: const Icon(Icons.arrow_forward_rounded, size: 18), onPressed: _load),
               ),
               onSubmitted: (_) => _load(),
             ),
@@ -132,7 +135,7 @@ class _ExploreTabState extends State<ExploreTab> {
             height: 44,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -148,7 +151,7 @@ class _ExploreTabState extends State<ExploreTab> {
                 ..._categories.map((c) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(c['name'].toString()),
+                        label: Text(c['name'].toString().replaceAll(' Prompts', '')),
                         selected: _selectedCat == c['id'].toString(),
                         onSelected: (_) {
                           setState(() => _selectedCat = c['id'].toString());
@@ -160,12 +163,27 @@ class _ExploreTabState extends State<ExploreTab> {
             ),
           ),
         ],
+
         Expanded(
           child: _loading
-              ? const Center(child: CircularProgressIndicator())
+              ? ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: List.generate(
+                    4,
+                    (_) => Container(
+                      height: 110,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF121216),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFF27272A)),
+                      ),
+                    ),
+                  ),
+                )
               : _section == 'prompts'
                   ? ListView.builder(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
                       itemCount: _prompts.length,
                       itemBuilder: (ctx, i) {
                         final p = _prompts[i] as Map<String, dynamic>;
@@ -176,48 +194,23 @@ class _ExploreTabState extends State<ExploreTab> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  p['categoryName']?.toString() ?? '',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFA78BFA)),
-                                ),
+                                Text(p['categoryName']?.toString() ?? '',
+                                    style: const TextStyle(fontSize: 11, color: Color(0xFF71717A))),
                                 const SizedBox(height: 4),
-                                Text(p['title']?.toString() ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 6),
-                                Text(p['description']?.toString() ?? '', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                                const SizedBox(height: 10),
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black26,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    (p['fullPrompt']?.toString().isNotEmpty == true)
-                                        ? p['fullPrompt'].toString()
-                                        : p['promptPreview'].toString(),
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
+                                Text(p['title']?.toString() ?? '',
+                                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 8),
+                                Text(
+                                  (p['fullPrompt']?.toString().isNotEmpty == true)
+                                      ? p['fullPrompt'].toString()
+                                      : p['promptPreview'].toString(),
+                                  style: const TextStyle(fontSize: 12, color: Color(0xFFA1A1AA)),
                                 ),
-                                if ((p['instructions']?.toString() ?? '').isNotEmpty) ...[
-                                  const SizedBox(height: 8),
-                                  Text('Instructions: ${p['instructions']}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                                ],
                                 const SizedBox(height: 12),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: FilledButton.icon(
-                                        onPressed: () => _copyPrompt(p),
-                                        icon: const Icon(Icons.copy, size: 16),
-                                        label: const Text('Copy Full Prompt'),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    IconButton.outlined(
-                                      onPressed: () => _toggleFav(p['id'].toString()),
-                                      icon: const Icon(Icons.favorite_border),
-                                    ),
-                                  ],
+                                FilledButton.tonalIcon(
+                                  onPressed: () => _copyPrompt(p),
+                                  icon: const Icon(Icons.copy_rounded, size: 15),
+                                  label: const Text('Copy Full Prompt'),
                                 ),
                               ],
                             ),
@@ -225,28 +218,82 @@ class _ExploreTabState extends State<ExploreTab> {
                         );
                       },
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _services.length,
-                      itemBuilder: (ctx, i) {
-                        final s = _services[i] as Map<String, dynamic>;
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.all(16),
-                            title: Text(s['title']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Text(s['description']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
-                            ),
-                            trailing: FilledButton.tonal(
-                              onPressed: widget.onOpenCreateService,
-                              child: const Text('Order'),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  : _section == 'services'
+                      ? ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                          itemCount: _services.length,
+                          itemBuilder: (ctx, i) {
+                            final s = _services[i] as Map<String, dynamic>;
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.all(16),
+                                title: Text(s['title']?.toString() ?? '',
+                                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                                subtitle: Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(s['tagline']?.toString() ?? '',
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFFA1A1AA))),
+                                ),
+                                trailing: IconButton(
+                                  onPressed: widget.onOpenCreateService,
+                                  icon: const Icon(Icons.arrow_forward_rounded),
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                          children: [
+                            ..._orders.map((o) => Card(
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  child: ListTile(
+                                    title: Text('${o['orderNumber']} • ${o['serviceTitle'] ?? o['videoType']}'),
+                                    subtitle: Text('Status: ${o['status']}'),
+                                  ),
+                                )),
+                            ..._projects.map((p) {
+                              final deliverables = (p['deliverableUrls'] as List<dynamic>?) ?? [];
+                              return Card(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(p['title']?.toString() ?? '',
+                                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                                      const SizedBox(height: 6),
+                                      LinearProgressIndicator(
+                                        value: ((p['progressPercent'] as num?) ?? 0).toDouble() / 100.0,
+                                      ),
+                                      if (deliverables.isNotEmpty) ...[
+                                        const SizedBox(height: 10),
+                                        Wrap(
+                                          spacing: 8,
+                                          children: deliverables
+                                              .map((d) => ActionChip(
+                                                    label: Text(d['name']?.toString() ?? 'Download'),
+                                                    onPressed: () {
+                                                      final rawUrl = d['url']?.toString() ?? '';
+                                                      final fullUrl = rawUrl.startsWith('http')
+                                                          ? rawUrl
+                                                          : '${widget.api.baseUrl}$rawUrl';
+                                                      launchUrl(Uri.parse(fullUrl),
+                                                          mode: LaunchMode.externalApplication);
+                                                    },
+                                                  ))
+                                              .toList(),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
         ),
       ],
     );

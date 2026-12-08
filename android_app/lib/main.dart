@@ -7,7 +7,6 @@ import 'screens/create_tab.dart';
 import 'screens/explore_tab.dart';
 import 'screens/home_tab.dart';
 import 'screens/profile_tab.dart';
-import 'screens/projects_tab.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,16 +48,12 @@ class _AiVideoMasteryAppState extends State<AiVideoMasteryApp> {
       if (mounted) {
         setState(() {
           _user = me['user'] as Map<String, dynamic>?;
-          if (_user?['themePreference'] == 'light') {
-            _themeMode = ThemeMode.light;
-          } else {
-            _themeMode = ThemeMode.dark;
-          }
+          _themeMode = _user?['themePreference'] == 'light'
+              ? ThemeMode.light
+              : ThemeMode.dark;
         });
       }
-    } catch (_) {
-      // Token expired or server offline
-    }
+    } catch (_) {}
   }
 
   void _toggleTheme() {
@@ -82,7 +77,13 @@ class _AiVideoMasteryAppState extends State<AiVideoMasteryApp> {
       darkTheme: AvmTheme.darkTheme(),
       home: !_ready
           ? const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+              body: Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
             )
           : MainShell(
               api: _api,
@@ -131,6 +132,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final pages = [
       HomeTab(
         api: widget.api,
@@ -138,21 +140,16 @@ class _MainShellState extends State<MainShell> {
         onNavigateTab: (idx) => setState(() => _tabIndex = idx),
         onRequireAuth: _openAuth,
       ),
-      ExploreTab(
-        api: widget.api,
-        user: widget.user,
-        onOpenCreateService: () => setState(() => _tabIndex = 2),
-        onRequireAuth: _openAuth,
-      ),
       CreateTab(
         api: widget.api,
         user: widget.user,
-        onOrderCreated: () => setState(() => _tabIndex = 3),
+        onOrderCreated: () => setState(() => _tabIndex = 2),
         onRequireAuth: _openAuth,
       ),
-      ProjectsTab(
+      ExploreTab(
         api: widget.api,
         user: widget.user,
+        onOpenCreateService: () => setState(() => _tabIndex = 1),
         onRequireAuth: _openAuth,
       ),
       ProfileTab(
@@ -168,18 +165,61 @@ class _MainShellState extends State<MainShell> {
       ),
     ];
 
+    const navIcons = [
+      (Icons.home_outlined, Icons.home_rounded, 'Home'),
+      (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, 'Studio'),
+      (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Library'),
+      (Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
+    ];
+
     return Scaffold(
-      body: SafeArea(child: IndexedStack(index: _tabIndex, children: pages)),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Explore'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Create'),
-          NavigationDestination(icon: Icon(Icons.folder_copy_outlined), selectedIcon: Icon(Icons.folder_copy), label: 'My Projects'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
-        ],
+      extendBody: true,
+      body: SafeArea(
+        bottom: false,
+        child: IndexedStack(index: _tabIndex, children: pages),
+      ),
+      // Floating minimal 4-icon bottom navigation bar (no bulky labels)
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+        child: Container(
+          height: 62,
+          decoration: BoxDecoration(
+            color: isDark ? AvmTheme.cardDark.withValues(alpha: 0.94) : Colors.white.withValues(alpha: 0.95),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isDark ? AvmTheme.borderDark : const Color(0xFFE4E4E7),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(navIcons.length, (idx) {
+              final selected = _tabIndex == idx;
+              final item = navIcons[idx];
+              return IconButton(
+                tooltip: item.$3,
+                onPressed: () => setState(() => _tabIndex = idx),
+                icon: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? (isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5))
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    selected ? item.$2 : item.$1,
+                    size: 22,
+                    color: selected
+                        ? (isDark ? const Color(0xFFFAFAFA) : const Color(0xFF09090B))
+                        : const Color(0xFF71717A),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }

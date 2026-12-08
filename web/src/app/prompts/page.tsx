@@ -54,7 +54,7 @@ export default function PromptsMarketplacePage() {
       return;
     }
     if (res.status === 401) {
-      openAppInvite(`Sign In & Use Android App`, 'Sign in inside the AI Video Mastery Android App to unlock and copy full Master Prompts.');
+      openAppInvite('Sign In & Use Android App', 'Sign in inside the Android App to unlock and copy full Master Prompts.');
       return;
     }
     if (res.ok && data.fullPrompt) {
@@ -87,56 +87,53 @@ export default function PromptsMarketplacePage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+    <div className="avm-fade-in mx-auto max-w-6xl px-6 py-12">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-violet-400">
-            AI Master Prompt Marketplace
-          </p>
-          <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
-            {fullAccessUnlocked ? 'Full Prompt Library' : 'Prompt Marketplace Preview'}
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {fullAccessUnlocked ? 'Prompt Library' : 'Prompt Marketplace'}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-            Browse 11 specialized categories engineered for Google Flow / Veo, commercials, Shorts, Reels, storytelling, and photorealistic AI visuals.
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            11 curated categories for Google Flow, Veo, commercials, and social video.
           </p>
         </div>
 
-        <div className="relative w-full md:w-80">
+        <div className="relative w-full md:w-72">
           <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[var(--text-muted)]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search prompts, tags, models..."
-            className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] py-2.5 pl-10 pr-4 text-sm outline-none focus:border-violet-400"
+            placeholder="Search prompts..."
+            className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[var(--border-strong)]"
           />
         </div>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="mt-7 flex gap-2 overflow-x-auto pb-2">
+      {/* Horizontal Scrollable Pill-Chips */}
+      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-2">
         <button
           type="button"
           onClick={() => setSelectedCategory('all')}
-          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+          className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
             selectedCategory === 'all'
-              ? 'avm-gradient-btn'
+              ? 'avm-gradient-btn font-semibold'
               : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
           }`}
         >
-          All Categories ({categories.length})
+          All ({categories.length})
         </button>
         {categories.map((cat) => (
           <button
             key={cat.id}
             type="button"
             onClick={() => setSelectedCategory(cat.id)}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
               selectedCategory === cat.id
-                ? 'avm-gradient-btn'
-                : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'avm-gradient-btn font-semibold'
+                : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
             }`}
           >
-            {cat.name}
+            {cat.name.replace(' Prompts', '')}
           </button>
         ))}
       </div>
@@ -145,85 +142,70 @@ export default function PromptsMarketplacePage() {
         <div className="mt-6">
           <AppGateBanner
             compact
-            title="Preview Mode on Web — Full Copyable Prompts Unlocked Free in Android App"
-            description="For server-side IP protection, full prompt formulas, instructions, and example outputs are delivered exclusively to verified Android App sessions."
+            title="Preview Mode on Web"
+            description="Full copyable prompts and step-by-step instructions unlock free inside the Android App."
           />
         </div>
       )}
 
-      {/* Prompt Grid */}
       {loading ? (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="avm-surface h-80 animate-pulse rounded-3xl p-5" />
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} className="avm-surface h-64 animate-pulse p-5" />
           ))}
         </div>
       ) : prompts.length === 0 ? (
-        <div className="avm-surface mt-8 rounded-3xl p-12 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-violet-400" />
-          <h3 className="mt-3 text-lg font-bold">No matching prompts found</h3>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Try clearing your search filter or picking another category.
-          </p>
+        <div className="avm-surface mt-8 p-12 text-center">
+          <Sparkles className="mx-auto h-6 w-6 text-[var(--text-muted)]" />
+          <p className="mt-3 text-sm font-semibold">No matching prompts</p>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {prompts.map((prm) => {
             const isFav = favoriteIds.includes(prm.id);
             return (
-              <div key={prm.id} className="avm-surface flex flex-col overflow-hidden rounded-3xl">
-                <img src={prm.coverImage} alt={prm.title} className="h-44 w-full object-cover" />
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-full bg-violet-500/15 px-2.5 py-1 font-semibold text-violet-300">
-                      {prm.categoryName}
-                    </span>
-                    <span className="text-[var(--text-muted)]">{prm.aiModel}</span>
-                  </div>
-                  <h2 className="mt-3 text-lg font-bold">{prm.title}</h2>
-                  <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{prm.description}</p>
+              <div key={prm.id} className="avm-surface flex flex-col p-5 hover:border-[var(--border-strong)]">
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                  <span>{prm.categoryName}</span>
+                  <span>{prm.aiModel}</span>
+                </div>
+                <h2 className="mt-2.5 text-base font-semibold">{prm.title}</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {prm.description}
+                </p>
 
-                  <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-3 font-mono text-xs text-[var(--text-secondary)]">
-                    {prm.fullPrompt ? prm.fullPrompt : prm.promptPreview}
-                  </div>
+                <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3.5 font-mono text-xs text-[var(--text-secondary)]">
+                  {prm.fullPrompt ? prm.fullPrompt : prm.promptPreview}
+                </div>
 
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {prm.tags.map((t) => (
-                      <span key={t} className="rounded-lg bg-white/5 px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-                        #{t}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-auto flex items-center gap-2 pt-5">
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyFullPrompt(prm)}
-                      className="avm-gradient-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold"
-                    >
-                      {prm.lockedOnWeb ? (
-                        <>
-                          <Lock className="h-3.5 w-3.5" />
-                          Unlock in App
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          {copiedId === prm.id ? 'Copied Full Prompt!' : 'Copy Prompt'}
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleFavorite(prm.id)}
-                      aria-label="Favorite prompt"
-                      className={`rounded-xl border border-[var(--border-subtle)] p-2.5 transition ${
-                        isFav ? 'text-rose-400' : 'text-[var(--text-secondary)] hover:text-rose-400'
-                      }`}
-                    >
-                      <Heart className="h-4 w-4" />
-                    </button>
-                  </div>
+                <div className="mt-auto flex items-center gap-2 pt-5">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyFullPrompt(prm)}
+                    className="avm-gradient-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
+                  >
+                    {prm.lockedOnWeb ? (
+                      <>
+                        <Lock className="h-3.5 w-3.5" />
+                        Unlock in App
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        {copiedId === prm.id ? 'Copied' : 'Copy Prompt'}
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleFavorite(prm.id)}
+                    aria-label="Favorite prompt"
+                    className={`rounded-xl border border-[var(--border-subtle)] p-2.5 transition ${
+                      isFav ? 'text-rose-400' : 'text-[var(--text-secondary)] hover:text-rose-400'
+                    }`}
+                  >
+                    <Heart className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             );

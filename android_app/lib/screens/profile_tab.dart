@@ -25,7 +25,7 @@ class ProfileTab extends StatefulWidget {
 }
 
 class _ProfileTabState extends State<ProfileTab> {
-  String _updateStatus = 'Tap to check latest app version';
+  String _updateStatus = 'Version ${AppConfig.appVersionName}';
 
   Future<void> _checkUpdate() async {
     try {
@@ -34,11 +34,11 @@ class _ProfileTabState extends State<ProfileTab> {
       final updateAvailable = res['updateAvailable'] == true;
       setState(() {
         _updateStatus = updateAvailable
-            ? 'Update available: v${latest?['versionName']} (Build ${latest?['versionCode']})'
+            ? 'Update available: v${latest?['versionName']}'
             : 'Up to date (v${AppConfig.appVersionName})';
       });
     } catch (e) {
-      setState(() => _updateStatus = 'Update check failed: $e');
+      setState(() => _updateStatus = 'Offline: $e');
     }
   }
 
@@ -48,7 +48,7 @@ class _ProfileTabState extends State<ProfileTab> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Contact Studio Support'),
+        title: const Text('Support'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -70,7 +70,7 @@ class _ProfileTabState extends State<ProfileTab> {
               if (ctx.mounted) Navigator.pop(ctx);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Support request sent!')),
+                  const SnackBar(content: Text('Support ticket sent')),
                 );
               }
             },
@@ -84,30 +84,31 @@ class _ProfileTabState extends State<ProfileTab> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(20),
             child: widget.user == null
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Guest Mode', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      const Text('Guest Account', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
-                      const Text('Sign in to sync orders, favorites, and AI creations.'),
-                      const SizedBox(height: 12),
-                      FilledButton(onPressed: widget.onRequireAuth, child: const Text('Sign In / Register')),
+                      const Text('Sign in to sync projects, prompts, and AI creations.',
+                          style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA))),
+                      const SizedBox(height: 14),
+                      FilledButton(onPressed: widget.onRequireAuth, child: const Text('Sign In')),
                     ],
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(widget.user!['fullName']?.toString() ?? '',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                      Text(widget.user!['email']?.toString() ?? '', style: const TextStyle(color: Colors.grey)),
-                      const SizedBox(height: 8),
-                      Chip(label: Text('Role: ${widget.user!['role']}')),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      Text(widget.user!['email']?.toString() ?? '',
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF71717A))),
                     ],
                   ),
           ),
@@ -117,37 +118,29 @@ class _ProfileTabState extends State<ProfileTab> {
           child: Column(
             children: [
               SwitchListTile(
-                title: const Text('Dark Theme'),
-                subtitle: const Text('Switch between Dark Navy and Light Mode'),
+                title: const Text('Dark Theme', style: TextStyle(fontSize: 14)),
                 value: widget.themeMode == ThemeMode.dark,
                 onChanged: (_) => widget.onToggleTheme(),
               ),
               ListTile(
-                leading: const Icon(Icons.system_update),
-                title: const Text('Check for App Updates'),
-                subtitle: Text(_updateStatus),
+                leading: const Icon(Icons.system_update_outlined, size: 20),
+                title: const Text('App Version', style: TextStyle(fontSize: 14)),
+                subtitle: Text(_updateStatus, style: const TextStyle(fontSize: 12, color: Color(0xFF71717A))),
                 onTap: _checkUpdate,
               ),
               ListTile(
-                leading: const Icon(Icons.support_agent),
-                title: const Text('Customer Support'),
-                subtitle: const Text('Submit a support ticket directly to the studio'),
+                leading: const Icon(Icons.support_agent_outlined, size: 20),
+                title: const Text('Support', style: TextStyle(fontSize: 14)),
                 onTap: _openSupportDialog,
-              ),
-              ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: const Text(AppConfig.brandName),
-                subtitle: const Text('${AppConfig.tagline} • v${AppConfig.appVersionName}'),
               ),
             ],
           ),
         ),
         if (widget.user != null) ...[
           const SizedBox(height: 16),
-          OutlinedButton.icon(
+          OutlinedButton(
             onPressed: widget.onSignedOut,
-            icon: const Icon(Icons.logout),
-            label: const Text('Sign Out'),
+            child: const Text('Sign Out'),
           ),
         ],
       ],

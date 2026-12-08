@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { LogIn } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { assetPath } from '@/lib/assets';
+import { apiUrl } from '@/lib/api-url';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,9 +21,10 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();

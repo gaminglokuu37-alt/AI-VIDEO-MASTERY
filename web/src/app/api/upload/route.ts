@@ -9,7 +9,14 @@ import { requireAuthError } from '@/lib/permissions';
 
 const UPLOAD_DIR = path.join(process.cwd(), 'storage', 'uploads');
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15MB
-const ALLOWED_MIME_PREFIXES = ['image/', 'application/pdf', 'video/mp4'];
+const ALLOWED_MIME_TO_EXT: Record<string, string[]> = {
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
+  'image/svg+xml': ['.svg'],
+  'application/pdf': ['.pdf'],
+  'video/mp4': ['.mp4'],
+};
 
 export async function POST(req: NextRequest) {
   const user = await getAuthenticatedUser(req.headers);
@@ -17,7 +24,10 @@ export async function POST(req: NextRequest) {
 
   const formData = await req.formData();
   const file = formData.get('file');
-  const purpose = String(formData.get('purpose') || 'reference');
+  const rawPurpose = String(formData.get('purpose') || 'reference');
+  const purpose = ['logo', 'reference', 'deliverable', 'general'].includes(rawPurpose)
+    ? rawPurpose
+    : 'reference';
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'Please select a file to upload.' }, { status: 400 });
@@ -25,14 +35,16 @@ export async function POST(req: NextRequest) {
   if (file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json({ error: 'File exceeds the 15 MB size limit.' }, { status: 400 });
   }
-  if (!ALLOWED_MIME_PREFIXES.some((prefix) => file.type.startsWith(prefix))) {
+  const allowedExts = ALLOWED_MIME_TO_EXT[file.type];
+  if (!allowedExts) {
     return NextResponse.json(
       { error: 'Supported file types: images (PNG/JPG/WebP/SVG), PDF, or MP4.' },
       { status: 400 }
     );
   }
 
-  const ext = path.extname(file.name).replace(/[^a-zA-Z0-9.]/g, '') || '.bin';
+  const rawExt = path.extname(file.name).toLowerCase();
+  const ext = allowedExts.includes(rawExt) ? rawExt : allowedExts[0];
   const safeName = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
   const repo = getRepository();

@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import Link from 'next/link';
 import { Download, ShieldCheck, Smartphone, Sparkles, X } from 'lucide-react';
 import type { FeaturePermission, ThemePreference, UserProfile } from '@/types/domain';
+import { apiUrl } from '@/lib/api-url';
 
 interface AppContextValue {
   user: UserProfile | null;
@@ -35,7 +36,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me', { cache: 'no-store' });
+      const res = await fetch(apiUrl('/api/auth/me'), { cache: 'no-store', credentials: 'include' });
       if (res.ok) {
         const data = (await res.json()) as {
           user: UserProfile | null;
@@ -66,16 +67,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next: ThemePreference = theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     if (user) {
-      void fetch('/api/auth/me', {
+      void fetch(apiUrl('/api/auth/me'), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ themePreference: next }),
       });
     }
   }, [applyTheme, theme, user]);
 
   const logout = useCallback(async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch(apiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include' });
     setUser(null);
   }, []);
 

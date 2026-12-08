@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { UserPlus } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { assetPath } from '@/lib/assets';
+import { apiUrl } from '@/lib/api-url';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -25,9 +26,10 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(apiUrl('/api/auth/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(form),
       });
       const data = await res.json();

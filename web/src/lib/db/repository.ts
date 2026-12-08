@@ -802,6 +802,15 @@ class LocalJsonRepository {
     return db.uploadedFiles;
   }
 
+  async getUploadedFileByStoragePath(fileNameOrPath: string): Promise<UploadedFileRecord | null> {
+    const db = this.readDb();
+    return (
+      db.uploadedFiles.find(
+        (f) => f.storagePath === fileNameOrPath || f.storagePath.endsWith(`/${fileNameOrPath}`)
+      ) || null
+    );
+  }
+
   async saveUploadedFileRecord(rec: Omit<UploadedFileRecord, 'id' | 'createdAt'>): Promise<UploadedFileRecord> {
     const db = this.readDb();
     const created: UploadedFileRecord = {

@@ -1078,6 +1078,28 @@ export class SupabaseRepository {
     }));
   }
 
+  async getUploadedFileByStoragePath(fileNameOrPath: string): Promise<UploadedFileRecord | null> {
+    const { data } = await this.admin()
+      .from('uploaded_files')
+      .select('*')
+      .or(`storage_path.eq.${fileNameOrPath},storage_path.like.%/${fileNameOrPath}`)
+      .limit(1)
+      .maybeSingle();
+    if (!data) return null;
+    return {
+      id: String(data.id),
+      userId: (data.user_id as string | null) ?? null,
+      fileName: String(data.file_name),
+      mimeType: String(data.mime_type),
+      sizeBytes: Number(data.size_bytes ?? 0),
+      bucket: String(data.bucket),
+      storagePath: String(data.storage_path),
+      publicUrl: String(data.public_url),
+      purpose: String(data.purpose || 'reference'),
+      createdAt: String(data.created_at),
+    };
+  }
+
   async saveUploadedFileRecord(rec: Omit<UploadedFileRecord, 'id' | 'createdAt'>): Promise<UploadedFileRecord> {
     const { data, error } = await this.admin()
       .from('uploaded_files')

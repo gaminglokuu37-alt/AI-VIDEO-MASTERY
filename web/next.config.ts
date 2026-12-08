@@ -1,15 +1,14 @@
 import type { NextConfig } from 'next';
 
-const isProd = process.env.NODE_ENV === 'production';
+const isGitHubPages = process.env.GITHUB_PAGES === 'true';
 
 const nextConfig: NextConfig = {
-  output: 'export',
-  trailingSlash: true,
+  ...(isGitHubPages ? { output: 'export', trailingSlash: true } : {}),
   images: {
     unoptimized: true,
   },
-  basePath: isProd ? '/AI-VIDEO-MASTERY' : undefined,
-  assetPrefix: isProd ? '/AI-VIDEO-MASTERY' : undefined,
+  basePath: isGitHubPages ? '/AI-VIDEO-MASTERY' : undefined,
+  assetPrefix: isGitHubPages ? '/AI-VIDEO-MASTERY' : undefined,
 };
 
 export default nextConfig;

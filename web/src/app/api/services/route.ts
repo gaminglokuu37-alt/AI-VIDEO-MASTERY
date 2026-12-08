@@ -36,3 +36,18 @@ export async function POST(req: NextRequest) {
   const service = await repo.upsertService(parsed.data);
   return NextResponse.json({ service });
 }
+
+export async function DELETE(req: NextRequest) {
+  const adminCheck = await enforceAdminAccess(req);
+  if (!adminCheck.ok) return adminCheck.response;
+  const id = req.nextUrl.searchParams.get('id');
+  if (!id) {
+    return NextResponse.json({ error: 'Service id is required.' }, { status: 400 });
+  }
+  const repo = getRepository();
+  const ok = await repo.deleteService(id);
+  if (!ok) {
+    return NextResponse.json({ error: 'Service not found.' }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
+}

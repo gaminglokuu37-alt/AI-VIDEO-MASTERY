@@ -414,6 +414,14 @@ class LocalJsonRepository {
     return created;
   }
 
+  async deleteService(id: string): Promise<boolean> {
+    const db = this.readDb();
+    const before = db.services.length;
+    db.services = db.services.filter((s) => s.id !== id);
+    this.writeDb(db);
+    return db.services.length < before;
+  }
+
   // --- Orders & Projects ---
   async listOrders(userId?: string): Promise<ServiceOrder[]> {
     const db = this.readDb();

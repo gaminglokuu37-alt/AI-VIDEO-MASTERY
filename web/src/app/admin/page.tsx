@@ -91,14 +91,58 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const [newPrompt, setNewPrompt] = useState({
+  const [newPrompt, setNewPrompt] = useState<{
+    id?: string;
+    title: string;
+    categoryId: string;
+    description: string;
+    promptPreview: string;
+    fullPrompt: string;
+    aiModel: string;
+    isPublished?: boolean;
+    isAppOnly?: boolean;
+  }>({
     title: '',
     categoryId: 'cat-veo',
     description: '',
     promptPreview: '',
     fullPrompt: '',
     aiModel: 'Google Flow / Veo',
+    isPublished: true,
+    isAppOnly: true,
   });
+  const [serviceForm, setServiceForm] = useState<{
+    id?: string;
+    title: string;
+    slug: string;
+    serviceGroup: 'video_ad' | 'creative';
+    tagline: string;
+    description: string;
+    turnaroundDays: number;
+    isPublished: boolean;
+    isAppOnly: boolean;
+  }>({
+    title: '',
+    slug: '',
+    serviceGroup: 'creative',
+    tagline: '',
+    description: '',
+    turnaroundDays: 3,
+    isPublished: true,
+    isAppOnly: true,
+  });
+  const [orderDrafts, setOrderDrafts] = useState<
+    Record<
+      string,
+      {
+        status: OrderStatus;
+        adminNotes: string;
+        quotedAmountCents: string;
+        deliverableName: string;
+        deliverableUrl: string;
+      }
+    >
+  >({});
   const [newProduct, setNewProduct] = useState({ title: '', description: '', isFree: true });
   const [newCategory, setNewCategory] = useState({ name: '', slug: '', type: 'prompt' as const });
   const [newPortfolio, setNewPortfolio] = useState({ title: '', category: 'Product Advertisement Videos', description: '', metrics: '' });
@@ -194,14 +238,82 @@ export default function AdminDashboardPage() {
     }
   }
 
-  async function updateOrder(orderId: string, status: OrderStatus, adminNotes: string) {
+  async function updateOrder(
+    orderId: string,
+    payload: {
+      status?: OrderStatus;
+      adminNotes?: string;
+      quotedAmountCents?: number | null;
+      deliverableUrl?: string;
+      deliverableName?: string;
+    }
+  ) {
     const res = await fetch(`/api/orders/${orderId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status, adminNotes }),
+      body: JSON.stringify(payload),
     });
     if (res.ok) {
-      notify(`Order updated to ${status}`);
+      notify(`Order updated${payload.status ? ` to ${payload.status}` : ''}`);
+      await loadOverview();
+    }
+  }
+
+  async function uploadOrderDeliverable(orderId: string, file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('purpose', 'deliverable');
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    const json = await res.json();
+    if (!res.ok) {
+      notify(json.error || 'Deliverable upload failed.');
+      return;
+    }
+    const existing = orderDrafts[orderId] || {
+      status: 'In Production' as OrderStatus,
+      adminNotes: '',
+      quotedAmountCents: '',
+      deliverableName: '',
+      deliverableUrl: '',
+    };
+    setOrderDrafts((prev) => ({
+      ...prev,
+      [orderId]: {
+        ...existing,
+        deliverableName: file.name,
+        deliverableUrl: json.file.publicUrl,
+      },
+    }));
+    notify('Deliverable uploaded — click Save Order to attach.');
+  }
+
+  async function saveService(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch('/api/services', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(serviceForm),
+    });
+    if (res.ok) {
+      setServiceForm({
+        title: '',
+        slug: '',
+        serviceGroup: 'creative',
+        tagline: '',
+        description: '',
+        turnaroundDays: 3,
+        isPublished: true,
+        isAppOnly: true,
+      });
+      notify('Service saved.');
+      await loadOverview();
+    }
+  }
+
+  async function deleteService(id: string) {
+    const res = await fetch(`/api/services?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.ok) {
+      notify('Service deleted.');
       await loadOverview();
     }
   }
@@ -390,29 +502,99 @@ export default function AdminDashboardPage() {
       {/* 3. Orders */}
       {tab === 'orders' && (
         <div className="mt-6 space-y-4">
-          {data.orders.map((ord) => (
-            <div key={ord.id} className="avm-surface rounded-3xl p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <span className="text-xs font-bold text-violet-400">{ord.orderNumber}</span>
-                  <h3 className="font-bold">{ord.customerName} — {ord.businessName || ord.serviceTitle}</h3>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {ord.contactEmail} • {ord.contactPhone} • Source: {ord.sourcePlatform}
-                  </p>
+          {data.orders.map((ord) => {
+            const draft = orderDrafts[ord.id] || {
+              status: ord.status,
+              adminNotes: ord.adminNotes || '',
+              quotedAmountCents: ord.quotedAmountCents != null ? String(ord.quotedAmountCents) : '',
+              deliverableName: '',
+              deliverableUrl: '',
+            };
+            const setDraft = (patch: Partial<typeof draft>) =>
+              setOrderDrafts((prev) => ({ ...prev, [ord.id]: { ...draft, ...patch } }));
+
+            return (
+              <div key={ord.id} className="avm-surface rounded-3xl p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-bold text-violet-400">{ord.orderNumber}</span>
+                    <h3 className="font-bold">{ord.customerName} — {ord.businessName || ord.serviceTitle}</h3>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {ord.contactEmail} • {ord.contactPhone} • {ord.videoType} • {ord.preferredDuration} • {ord.preferredLanguage} • Source: {ord.sourcePlatform}
+                    </p>
+                  </div>
+                  <select
+                    value={draft.status}
+                    onChange={(e) => setDraft({ status: e.target.value as OrderStatus })}
+                    className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-secondary)] px-3 py-2 text-xs font-bold"
+                  >
+                    {ORDER_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
                 </div>
-                <select
-                  value={ord.status}
-                  onChange={(e) => void updateOrder(ord.id, e.target.value as OrderStatus, ord.adminNotes)}
-                  className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-secondary)] px-3 py-2 text-xs font-bold"
-                >
-                  {ORDER_STATUSES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+                <p className="mt-2 text-xs text-[var(--text-secondary)]">{ord.productDescription}</p>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <input
+                    type="number"
+                    placeholder="Quote (cents, e.g. 4900)"
+                    value={draft.quotedAmountCents}
+                    onChange={(e) => setDraft({ quotedAmountCents: e.target.value })}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs"
+                  />
+                  <input
+                    placeholder="Admin Notes"
+                    value={draft.adminNotes}
+                    onChange={(e) => setDraft({ adminNotes: e.target.value })}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs"
+                  />
+                  <input
+                    placeholder="Deliverable Name"
+                    value={draft.deliverableName}
+                    onChange={(e) => setDraft({ deliverableName: e.target.value })}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs"
+                  />
+                  <input
+                    placeholder="Deliverable URL"
+                    value={draft.deliverableUrl}
+                    onChange={(e) => setDraft({ deliverableUrl: e.target.value })}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <label className="cursor-pointer rounded-xl border border-dashed border-[var(--border-strong)] px-3 py-2 text-xs font-semibold hover:bg-white/5">
+                    Upload Deliverable File
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void uploadOrderDeliverable(ord.id, f);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void updateOrder(ord.id, {
+                        status: draft.status,
+                        adminNotes: draft.adminNotes,
+                        quotedAmountCents: draft.quotedAmountCents ? Number(draft.quotedAmountCents) : null,
+                        ...(draft.deliverableUrl && draft.deliverableName
+                          ? { deliverableUrl: draft.deliverableUrl, deliverableName: draft.deliverableName }
+                          : {}),
+                      })
+                    }
+                    className="avm-gradient-btn rounded-xl px-4 py-2 text-xs font-bold"
+                  >
+                    Save Order
+                  </button>
+                </div>
               </div>
-              <p className="mt-2 text-xs text-[var(--text-secondary)]">{ord.productDescription}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -420,7 +602,31 @@ export default function AdminDashboardPage() {
       {tab === 'prompts' && (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <form onSubmit={createPrompt} className="avm-surface space-y-3 rounded-3xl p-5 lg:col-span-5">
-            <h3 className="flex items-center gap-2 font-bold"><Plus className="h-4 w-4" /> Add Prompt</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-2 font-bold">
+                <Plus className="h-4 w-4" /> {newPrompt.id ? 'Edit Prompt' : 'Add Prompt'}
+              </h3>
+              {newPrompt.id && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setNewPrompt({
+                      title: '',
+                      categoryId: 'cat-veo',
+                      description: '',
+                      promptPreview: '',
+                      fullPrompt: '',
+                      aiModel: 'Google Flow / Veo',
+                      isPublished: true,
+                      isAppOnly: true,
+                    })
+                  }
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
             <input required placeholder="Prompt Title" value={newPrompt.title} onChange={(e) => setNewPrompt({ ...newPrompt, title: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
             <select value={newPrompt.categoryId} onChange={(e) => setNewPrompt({ ...newPrompt, categoryId: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-2 text-xs">
               {data.categories.filter((c) => c.type === 'prompt').map((c) => (
@@ -430,7 +636,9 @@ export default function AdminDashboardPage() {
             <input required placeholder="Short Description" value={newPrompt.description} onChange={(e) => setNewPrompt({ ...newPrompt, description: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
             <textarea required rows={2} placeholder="Prompt Preview (visible on Web)" value={newPrompt.promptPreview} onChange={(e) => setNewPrompt({ ...newPrompt, promptPreview: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
             <textarea required rows={3} placeholder="Full Prompt Content (unlocked in App)" value={newPrompt.fullPrompt} onChange={(e) => setNewPrompt({ ...newPrompt, fullPrompt: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
-            <button type="submit" className="avm-gradient-btn w-full rounded-xl py-2.5 text-xs font-bold">Publish Prompt</button>
+            <button type="submit" className="avm-gradient-btn w-full rounded-xl py-2.5 text-xs font-bold">
+              {newPrompt.id ? 'Update Prompt' : 'Publish Prompt'}
+            </button>
           </form>
           <div className="space-y-2 lg:col-span-7">
             {data.prompts.map((p) => (
@@ -439,9 +647,30 @@ export default function AdminDashboardPage() {
                   <p className="text-sm font-bold">{p.title}</p>
                   <p className="text-xs text-[var(--text-muted)]">{p.categoryName} • Copies: {p.copyCount}</p>
                 </div>
-                <button type="button" onClick={() => void deleteContent('prompt', p.id)} className="rounded-xl p-2 text-rose-400 hover:bg-rose-500/10">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setNewPrompt({
+                        id: p.id,
+                        title: p.title,
+                        categoryId: p.categoryId,
+                        description: p.description,
+                        promptPreview: p.promptPreview,
+                        fullPrompt: p.fullPrompt,
+                        aiModel: p.aiModel,
+                        isPublished: p.isPublished,
+                        isAppOnly: p.isAppOnly,
+                      })
+                    }
+                    className="rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold hover:bg-white/5"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => void deleteContent('prompt', p.id)} className="rounded-xl p-2 text-rose-400 hover:bg-rose-500/10">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -507,13 +736,78 @@ export default function AdminDashboardPage() {
 
       {/* 7. Services */}
       {tab === 'services' && (
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.services.map((s) => (
-            <div key={s.id} className="avm-surface rounded-2xl p-4">
-              <p className="font-bold">{s.title}</p>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">Group: {s.serviceGroup} • Turnaround: {s.turnaroundDays}d</p>
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          <form onSubmit={saveService} className="avm-surface space-y-3 rounded-3xl p-5 lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold">{serviceForm.id ? 'Edit Service' : 'Add Service'}</h3>
+              {serviceForm.id && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setServiceForm({
+                      title: '',
+                      slug: '',
+                      serviceGroup: 'creative',
+                      tagline: '',
+                      description: '',
+                      turnaroundDays: 3,
+                      isPublished: true,
+                      isAppOnly: true,
+                    })
+                  }
+                  className="text-xs text-[var(--text-muted)]"
+                >
+                  Cancel
+                </button>
+              )}
             </div>
-          ))}
+            <input required placeholder="Service Title" value={serviceForm.title} onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
+            <input required placeholder="slug-name" value={serviceForm.slug} onChange={(e) => setServiceForm({ ...serviceForm, slug: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
+            <select value={serviceForm.serviceGroup} onChange={(e) => setServiceForm({ ...serviceForm, serviceGroup: e.target.value as 'video_ad' | 'creative' })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-2 text-xs">
+              <option value="video_ad">Video Ad</option>
+              <option value="creative">Creative Service</option>
+            </select>
+            <input placeholder="Tagline" value={serviceForm.tagline} onChange={(e) => setServiceForm({ ...serviceForm, tagline: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
+            <textarea required rows={3} placeholder="Description" value={serviceForm.description} onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
+            <input type="number" min={1} placeholder="Turnaround Days" value={serviceForm.turnaroundDays} onChange={(e) => setServiceForm({ ...serviceForm, turnaroundDays: Number(e.target.value) })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs" />
+            <button type="submit" className="avm-gradient-btn w-full rounded-xl py-2.5 text-xs font-bold">
+              {serviceForm.id ? 'Update Service' : 'Save Service'}
+            </button>
+          </form>
+          <div className="space-y-2 lg:col-span-7">
+            {data.services.map((s) => (
+              <div key={s.id} className="avm-surface flex items-center justify-between gap-3 rounded-2xl p-4">
+                <div>
+                  <p className="font-bold">{s.title}</p>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">Group: {s.serviceGroup} • Turnaround: {s.turnaroundDays}d</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setServiceForm({
+                        id: s.id,
+                        title: s.title,
+                        slug: s.slug,
+                        serviceGroup: s.serviceGroup,
+                        tagline: s.tagline,
+                        description: s.description,
+                        turnaroundDays: s.turnaroundDays,
+                        isPublished: s.isPublished,
+                        isAppOnly: s.isAppOnly,
+                      })
+                    }
+                    className="rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold hover:bg-white/5"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => void deleteService(s.id)} className="rounded-xl p-2 text-rose-400 hover:bg-rose-500/10">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

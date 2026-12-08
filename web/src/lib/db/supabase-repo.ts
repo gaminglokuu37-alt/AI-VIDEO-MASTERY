@@ -520,6 +520,11 @@ export class SupabaseRepository {
     return this.mapService(data as Row);
   }
 
+  async deleteService(id: string): Promise<boolean> {
+    const { error } = await this.admin().from('services').delete().eq('id', id);
+    return !error;
+  }
+
   // --- Orders & Projects ---
   async listOrders(userId?: string): Promise<ServiceOrder[]> {
     let q = this.admin().from('orders').select('*').order('created_at', { ascending: false });

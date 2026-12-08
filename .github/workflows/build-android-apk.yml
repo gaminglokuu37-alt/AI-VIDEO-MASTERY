@@ -1,0 +1,111 @@
+name: Build Android Release APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "android_app/**"
+      - ".github/workflows/build-android-apk.yml"
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Backend API base URL (optional)"
+        required: false
+        default: "https://aivideomastery.com"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Bootstrap missing Android platform files if needed
+        working-directory: android_app
+        run: |
+          if [ ! -f "android/gradlew" ]; then
+            mkdir -p /tmp/avm_preserve
+            cp android/app/build.gradle.kts /tmp/avm_preserve/build.gradle.kts
+            cp android/app/src/main/AndroidManifest.xml /tmp/avm_preserve/AndroidManifest.xml
+            flutter create --platforms=android --org com.aivideomastery --project-name ai_video_mastery .
+            cp /tmp/avm_preserve/build.gradle.kts android/app/build.gradle.kts
+            cp /tmp/avm_preserve/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
+
+      - name: Configure release signing keystore (if GitHub secrets are set)
+        working-directory: android_app/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > avm-release-keystore.jks
+            cat <<EOF > key.properties
+          storePassword=$STORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$KEY_ALIAS
+          storeFile=../avm-release-keystore.jks
+          EOF
+          fi
+
+      - name: Install Flutter packages
+        working-directory: android_app
+        run: flutter pub get
+
+      - name: Build Release APK
+        working-directory: android_app
+        env:
+          API_URL: ${{ github.event.inputs.api_url || secrets.AVM_API_URL || 'http://10.0.2.2:3000' }}
+          APP_SECRET: ${{ secrets.ANDROID_APP_CLIENT_SECRET || 'avm-android-v1-client-secret' }}
+        run: |
+          flutter build apk --release \
+            --dart-define=AVM_API_URL="$API_URL" \
+            --dart-define=AVM_APP_SECRET="$APP_SECRET"
+
+      - name: Copy APK to web/storage/apk/ai-video-mastery-release.apk
+        run: |
+          mkdir -p web/storage/apk
+          cp android_app/build/app/outputs/flutter-apk/app-release.apk web/storage/apk/ai-video-mastery-release.apk
+          ls -lh web/storage/apk/ai-video-mastery-release.apk
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-video-mastery-release-apk
+          path: web/storage/apk/ai-video-mastery-release.apk
+          retention-days: 90
+
+      - name: Commit built APK back to main [skip ci]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f web/storage/apk/ai-video-mastery-release.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(android): update release APK [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No APK changes to commit."
+          fi

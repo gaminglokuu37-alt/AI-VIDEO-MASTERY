@@ -43,6 +43,64 @@ class _ProfileTabState extends State<ProfileTab> {
     }
   }
 
+  Future<void> _openServerUrlDialog() async {
+    final ctrl = TextEditingController(text: widget.api.baseUrl);
+    String? errorText;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Backend Server URL'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: ctrl,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: 'API Base URL',
+                  hintText: AppConfig.defaultBaseUrl,
+                  errorText: errorText,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await widget.api.setBaseUrl(AppConfig.defaultBaseUrl);
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) setState(() {});
+              },
+              child: const Text('Restore Default'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final raw = ctrl.text.trim();
+                final uri = Uri.tryParse(raw);
+                if (uri == null ||
+                    !(uri.isScheme('http') || uri.isScheme('https')) ||
+                    uri.host.isEmpty) {
+                  setDialogState(() => errorText = 'Enter a valid http:// or https:// URL');
+                  return;
+                }
+                await widget.api.setBaseUrl(raw);
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) {
+                  setState(() {});
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Server URL saved')),
+                  );
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _openSupportDialog() async {
     final subj = TextEditingController();
     final msg = TextEditingController();
@@ -128,6 +186,12 @@ class _ProfileTabState extends State<ProfileTab> {
                 title: const Text('App Version', style: TextStyle(fontSize: 14)),
                 subtitle: Text(_updateStatus, style: const TextStyle(fontSize: 12, color: Color(0xFF71717A))),
                 onTap: _checkUpdate,
+              ),
+              ListTile(
+                leading: const Icon(Icons.dns_outlined, size: 20),
+                title: const Text('Server URL', style: TextStyle(fontSize: 14)),
+                subtitle: Text(widget.api.baseUrl, style: const TextStyle(fontSize: 12, color: Color(0xFF71717A))),
+                onTap: _openServerUrlDialog,
               ),
               ListTile(
                 leading: const Icon(Icons.support_agent_outlined, size: 20),

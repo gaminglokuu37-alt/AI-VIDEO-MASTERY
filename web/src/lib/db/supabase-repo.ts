@@ -653,6 +653,32 @@ export class SupabaseRepository {
     return (data || []).map((r) => this.mapProject(r as Row));
   }
 
+  async createProject(input: {
+    userId: string;
+    title: string;
+    projectType?: string;
+    summary?: string;
+    aiOutput?: string | null;
+    deliverableUrls?: { name: string; url: string; size: string }[];
+  }): Promise<CustomerProject> {
+    const { data, error } = await this.admin()
+      .from('projects')
+      .insert({
+        user_id: input.userId,
+        title: input.title,
+        project_type: input.projectType || 'ai_generation',
+        status: 'Completed',
+        progress_percent: 100,
+        summary: input.summary || 'Saved from AI Studio',
+        deliverable_urls: input.deliverableUrls || [],
+        ai_output: input.aiOutput ?? null,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Failed to save project');
+    return this.mapProject(data as Row);
+  }
+
   // --- Favorites, Downloads, Notifications ---
   async listFavorites(userId: string): Promise<FavoriteRecord[]> {
     const { data } = await this.admin().from('favorites').select('*').eq('user_id', userId);

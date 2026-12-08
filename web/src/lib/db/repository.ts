@@ -550,6 +550,34 @@ class LocalJsonRepository {
     return [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
+  async createProject(input: {
+    userId: string;
+    title: string;
+    projectType?: string;
+    summary?: string;
+    aiOutput?: string | null;
+    deliverableUrls?: { name: string; url: string; size: string }[];
+  }): Promise<CustomerProject> {
+    const db = this.readDb();
+    const now = new Date().toISOString();
+    const created: CustomerProject = {
+      id: `prj-${crypto.randomUUID()}`,
+      userId: input.userId,
+      title: input.title,
+      projectType: input.projectType || 'ai_generation',
+      status: 'Completed',
+      progressPercent: 100,
+      summary: input.summary || 'Saved from AI Studio',
+      deliverableUrls: input.deliverableUrls || [],
+      aiOutput: input.aiOutput ?? null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.projects.unshift(created);
+    this.writeDb(db);
+    return created;
+  }
+
   // --- Favorites & Downloads & Notifications ---
   async listFavorites(userId: string): Promise<FavoriteRecord[]> {
     const db = this.readDb();

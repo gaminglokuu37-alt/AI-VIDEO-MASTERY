@@ -30,6 +30,7 @@ class _CreateTabState extends State<CreateTab> {
   String _activeToolKey = 'video-script';
   final _promptCtrl = TextEditingController();
   bool _runningAi = false;
+  bool _savingProject = false;
   String? _aiOutput;
   List<String>? _setupInstructions;
 
@@ -119,6 +120,36 @@ class _CreateTabState extends State<CreateTab> {
       }
     } finally {
       if (mounted) setState(() => _runningAi = false);
+    }
+  }
+
+  Future<void> _saveToLibrary(String toolTitle) async {
+    if (_aiOutput == null || _savingProject) return;
+    if (widget.user == null) {
+      widget.onRequireAuth();
+      return;
+    }
+    setState(() => _savingProject = true);
+    try {
+      await widget.api.saveProject(
+        title: '$toolTitle: ${_promptCtrl.text.trim().isNotEmpty ? _promptCtrl.text.trim() : 'AI Output'}',
+        projectType: 'ai_generation',
+        summary: 'Generated with $toolTitle',
+        aiOutput: _aiOutput,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Saved to Library → Projects')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save project: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingProject = false);
     }
   }
 
@@ -304,12 +335,11 @@ class _CreateTabState extends State<CreateTab> {
                                         },
                                       ),
                                       IconButton(
-                                        icon: const Icon(Icons.bookmark_border_rounded, size: 18),
-                                        onPressed: () {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('Saved to Library')),
-                                          );
-                                        },
+                                        icon: Icon(
+                                          _savingProject ? Icons.hourglass_top_rounded : Icons.bookmark_border_rounded,
+                                          size: 18,
+                                        ),
+                                        onPressed: _savingProject ? null : () => _saveToLibrary(toolTitle),
                                       ),
                                     ],
                                   ),

@@ -32,6 +32,7 @@ class _ExploreTabState extends State<ExploreTab> {
   List<dynamic> _services = [];
   List<dynamic> _orders = [];
   List<dynamic> _projects = [];
+  Set<String> _favoriteIds = {};
   bool _loading = true;
 
   @override
@@ -49,13 +50,17 @@ class _ExploreTabState extends State<ExploreTab> {
       ]);
       List<dynamic> orders = [];
       List<dynamic> projects = [];
+      Set<String> favIds = {};
       if (widget.api.authToken != null) {
-        final [ordRes, prjRes] = await Future.wait([
+        final [ordRes, prjRes, favRes] = await Future.wait([
           widget.api.fetchOrders(),
           widget.api.fetchProjects(),
+          widget.api.fetchFavorites(),
         ]);
         orders = (ordRes['orders'] as List<dynamic>?) ?? [];
         projects = (prjRes['projects'] as List<dynamic>?) ?? [];
+        final favList = (favRes['favorites'] as List<dynamic>?) ?? [];
+        favIds = favList.map((f) => f['itemId'].toString()).toSet();
       }
       if (mounted) {
         setState(() {
@@ -64,10 +69,36 @@ class _ExploreTabState extends State<ExploreTab> {
           _services = (srvRes['services'] as List<dynamic>?) ?? [];
           _orders = orders;
           _projects = projects;
+          _favoriteIds = favIds;
         });
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _toggleFavorite(String promptId) async {
+    if (widget.user == null) {
+      widget.onRequireAuth();
+      return;
+    }
+    try {
+      final res = await widget.api.toggleFavorite('prompt', promptId);
+      final favorited = res['favorited'] == true;
+      if (mounted) {
+        setState(() {
+          if (favorited) {
+            _favoriteIds.add(promptId);
+          } else {
+            _favoriteIds.remove(promptId);
+          }
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(favorited ? 'Saved to Favorites' : 'Removed from Favorites')),
+        );
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -328,6 +359,19 @@ class _ExploreTabState extends State<ExploreTab> {
                                         onPressed: () => _copyPrompt(p),
                                         icon: const Icon(Icons.copy_rounded, size: 15),
                                         label: const Text('Copy'),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        onPressed: () => _toggleFavorite(p['id'].toString()),
+                                        icon: Icon(
+                                          _favoriteIds.contains(p['id'].toString())
+                                              ? Icons.favorite_rounded
+                                              : Icons.favorite_border_rounded,
+                                          size: 20,
+                                          color: _favoriteIds.contains(p['id'].toString())
+                                              ? Colors.pinkAccent
+                                              : const Color(0xFFA1A1AA),
+                                        ),
                                       ),
                                       const Spacer(),
                                       const Text('Tap to expand',

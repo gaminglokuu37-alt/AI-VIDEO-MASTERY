@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getAuthenticatedUser } from '@/lib/auth/session';
 import { getRepository } from '@/lib/db/repository';
 import { enforceFeatureAccess, requireAuthError } from '@/lib/permissions';
@@ -24,4 +25,42 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({ projects, workspaceUnlocked: true });
+}
+
+const createProjectSchema = z.object({
+  title: z.string().min(2, 'Project title is required.'),
+  projectType: z.string().optional(),
+  summary: z.string().optional(),
+  aiOutput: z.string().nullable().optional(),
+  deliverableUrls: z
+    .array(
+      z.object({
+        name: z.string(),
+        url: z.string(),
+        size: z.string(),
+      })
+    )
+    .optional(),
+});
+
+export async function POST(req: NextRequest) {
+  const access = await enforceFeatureAccess(req, 'customer_project_workspace');
+  if (!access.ok) return access.response;
+
+  const body = await req.json().catch(() => null);
+  const parsed = createProjectSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || 'Invalid project data.' },
+      { status: 400 }
+    );
+  }
+
+  const repo = getRepository();
+  const project = await repo.createProject({
+    userId: access.ctx.user!.id,
+    ...parsed.data,
+  });
+
+  return NextResponse.json({ project }, { status: 201 });
 }

@@ -151,6 +151,18 @@ class AvmApiClient {
   Future<Map<String, dynamic>> fetchServices() => _get('/api/services');
   Future<Map<String, dynamic>> fetchOrders() => _get('/api/orders');
   Future<Map<String, dynamic>> fetchProjects() => _get('/api/projects');
+  Future<Map<String, dynamic>> saveProject({
+    required String title,
+    String projectType = 'ai_generation',
+    String? summary,
+    String? aiOutput,
+  }) =>
+      _post('/api/projects', {
+        'title': title,
+        'projectType': projectType,
+        'summary': summary ?? 'Saved from AI Studio',
+        'aiOutput': aiOutput,
+      });
   Future<Map<String, dynamic>> fetchNotifications() => _get('/api/notifications');
   Future<Map<String, dynamic>> fetchAiTools() => _get('/api/ai/generate');
 

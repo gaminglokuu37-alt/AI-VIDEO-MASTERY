@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/services/api_client.dart';
+import '../core/theme/world_palettes.dart';
 
 class CreateTab extends StatefulWidget {
   final AvmApiClient api;
@@ -170,83 +171,122 @@ class _CreateTabState extends State<CreateTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Top minimal mode pills
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          child: Row(
-            children: [
-              ChoiceChip(
-                label: const Text('AI Studio'),
-                selected: _mode == 'ai_tools',
-                onSelected: (_) => setState(() => _mode = 'ai_tools'),
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Order Video Ad'),
-                selected: _mode == 'order',
-                onSelected: (_) => setState(() => _mode = 'order'),
-              ),
-            ],
-          ),
-        ),
+    final world = WorldPalettes.forKey(_activeToolKey);
 
-        if (_mode == 'ai_tools') ...[
-          // Horizontal scrollable pill-chips for 11 AI tools
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: _tools
-                  .map((t) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(t['title'].toString().replaceAll(' Generator', '')),
-                          selected: _activeToolKey == t['key'].toString(),
-                          onSelected: (_) => setState(() => _activeToolKey = t['key'].toString()),
-                        ),
-                      ))
-                  .toList(),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 500),
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: const Alignment(0, -0.65),
+          radius: 1.0,
+          colors: [world.glow, Colors.transparent],
+        ),
+      ),
+      child: Column(
+        children: [
+          // Top World Bar + Mode Switcher
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(color: world.accent, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(world.label,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
+                  ],
+                ),
+                Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Studio', style: TextStyle(fontSize: 12)),
+                      selected: _mode == 'ai_tools',
+                      onSelected: (_) => setState(() => _mode = 'ai_tools'),
+                    ),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('Order Ad', style: TextStyle(fontSize: 12)),
+                      selected: _mode == 'order',
+                      onSelected: (_) => setState(() => _mode = 'order'),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          // 1-click prompt presets
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: _presets
-                  .map((p) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ActionChip(
-                          label: Text(p.$1, style: const TextStyle(fontSize: 11)),
-                          onPressed: () {
-                            setState(() {
-                              _activeToolKey = p.$2;
-                              _promptCtrl.text = p.$3;
-                            });
-                          },
-                        ),
-                      ))
-                  .toList(),
+
+          if (_mode == 'ai_tools') ...[
+            // Horizontal scrollable pill-chips for 11 AI tools
+            SizedBox(
+              height: 44,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: _tools.map((t) {
+                  final key = t['key'].toString();
+                  final selected = _activeToolKey == key;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(t['title'].toString().replaceAll(' Generator', '')),
+                      selected: selected,
+                      onSelected: (_) => setState(() => _activeToolKey = key),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-          // Large Clean Output Card
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
+
+            // 1-click presets
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: _presets
+                    .map((p) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ActionChip(
+                            label: Text(p.$1, style: const TextStyle(fontSize: 11)),
+                            onPressed: () {
+                              setState(() {
+                                _activeToolKey = p.$2;
+                                _promptCtrl.text = p.$3;
+                              });
+                            },
+                          ),
+                        ))
+                    .toList(),
+              ),
+            ),
+
+            // Soft Layered World Output Stage
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.03),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Output', style: TextStyle(fontSize: 12, color: Color(0xFF71717A))),
+                          Text(
+                            _aiOutput != null ? 'Session Output' : 'Ready in ${world.label}',
+                            style: const TextStyle(fontSize: 12, color: Color(0xFFA1A1AA)),
+                          ),
                           if (_aiOutput != null)
                             Row(
                               children: [
@@ -271,16 +311,16 @@ class _CreateTabState extends State<CreateTab> {
                             ),
                         ],
                       ),
-                      const Divider(height: 16),
+                      const SizedBox(height: 12),
                       Expanded(
                         child: _runningAi
-                            ? const Column(
+                            ? Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SizedBox(height: 8),
-                                  LinearProgressIndicator(minHeight: 3),
-                                  SizedBox(height: 16),
-                                  Text('Generating...', style: TextStyle(color: Color(0xFF71717A))),
+                                  LinearProgressIndicator(minHeight: 2, color: world.accent),
+                                  const SizedBox(height: 16),
+                                  const Text('Composing inside this world...',
+                                      style: TextStyle(color: Color(0xFF71717A), fontSize: 13)),
                                 ],
                               )
                             : _setupInstructions != null
@@ -288,7 +328,8 @@ class _CreateTabState extends State<CreateTab> {
                                     children: _setupInstructions!
                                         .map((s) => Padding(
                                               padding: const EdgeInsets.only(bottom: 6),
-                                              child: Text('• $s', style: const TextStyle(fontSize: 12, color: Colors.amberAccent)),
+                                              child: Text('• $s',
+                                                  style: const TextStyle(fontSize: 12, color: Colors.amberAccent)),
                                             ))
                                         .toList(),
                                   )
@@ -296,7 +337,8 @@ class _CreateTabState extends State<CreateTab> {
                                     ? SingleChildScrollView(child: SelectableText(_aiOutput!))
                                     : const Center(
                                         child: Text(
-                                          'Enter your prompt below or pick a 1-tap preset.',
+                                          'Enter your idea in the dock below or tap a preset.',
+                                          textAlign: TextAlign.center,
                                           style: TextStyle(color: Color(0xFF71717A), fontSize: 13),
                                         ),
                                       ),
@@ -306,89 +348,109 @@ class _CreateTabState extends State<CreateTab> {
                 ),
               ),
             ),
-          ),
-          // Clean bottom media-player style prompt bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _promptCtrl,
-                    decoration: const InputDecoration(hintText: 'Describe your video or ad...'),
-                  ),
+
+            // Signature Floating Now-Playing Style Dock
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF18181D),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  onPressed: _runningAi ? null : _runAi,
-                  icon: const Icon(Icons.arrow_upward_rounded),
-                ),
-              ],
-            ),
-          ),
-        ] else
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-              children: [
-                SizedBox(
-                  height: 44,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: _videoTypes
-                        .map((t) => Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(t, style: const TextStyle(fontSize: 11)),
-                                selected: _videoType == t,
-                                onSelected: (_) => setState(() => _videoType = t),
-                              ),
-                            ))
-                        .toList(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(controller: _customerCtrl, decoration: const InputDecoration(labelText: 'Your Name')),
-                const SizedBox(height: 10),
-                TextField(controller: _bizCtrl, decoration: const InputDecoration(labelText: 'Business Name')),
-                const SizedBox(height: 10),
-                TextField(controller: _emailCtrl, decoration: const InputDecoration(labelText: 'Email')),
-                const SizedBox(height: 10),
-                TextField(controller: _phoneCtrl, decoration: const InputDecoration(labelText: 'Phone / WhatsApp')),
-                const SizedBox(height: 10),
-                TextField(controller: _descCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Brief Description')),
-                const SizedBox(height: 10),
-                Row(
+                child: Row(
                   children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: world.accent, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _pickAndUpload('logo'),
-                        icon: const Icon(Icons.upload, size: 16),
-                        label: Text(_logoUrl != null ? 'Logo Added' : 'Logo'),
+                      child: TextField(
+                        controller: _promptCtrl,
+                        decoration: InputDecoration(
+                          hintText: 'Create inside ${world.label}...',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _pickAndUpload('reference'),
-                        icon: const Icon(Icons.photo_outlined, size: 16),
-                        label: Text(_refUrls.isNotEmpty ? '${_refUrls.length} Refs' : 'References'),
-                      ),
+                    IconButton.filled(
+                      onPressed: _runningAi ? null : _runAi,
+                      icon: const Icon(Icons.play_arrow_rounded),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                TextField(controller: _notesCtrl, decoration: const InputDecoration(labelText: 'Notes')),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: _submittingOrder ? null : _submitOrder,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                  child: Text(_submittingOrder ? 'Submitting...' : 'Submit Order'),
-                ),
-              ],
+              ),
             ),
-          ),
-      ],
+          ] else
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                children: [
+                  SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: _videoTypes
+                          .map((t) => Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(t, style: const TextStyle(fontSize: 11)),
+                                  selected: _videoType == t,
+                                  onSelected: (_) => setState(() => _videoType = t),
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(controller: _customerCtrl, decoration: const InputDecoration(labelText: 'Your Name')),
+                  const SizedBox(height: 10),
+                  TextField(controller: _bizCtrl, decoration: const InputDecoration(labelText: 'Business Name')),
+                  const SizedBox(height: 10),
+                  TextField(controller: _emailCtrl, decoration: const InputDecoration(labelText: 'Email')),
+                  const SizedBox(height: 10),
+                  TextField(controller: _phoneCtrl, decoration: const InputDecoration(labelText: 'Phone / WhatsApp')),
+                  const SizedBox(height: 10),
+                  TextField(controller: _descCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Brief Description')),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _pickAndUpload('logo'),
+                          icon: const Icon(Icons.upload, size: 16),
+                          label: Text(_logoUrl != null ? 'Logo Added' : 'Logo'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _pickAndUpload('reference'),
+                          icon: const Icon(Icons.photo_outlined, size: 16),
+                          label: Text(_refUrls.isNotEmpty ? '${_refUrls.length} Refs' : 'References'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(controller: _notesCtrl, decoration: const InputDecoration(labelText: 'Notes')),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: _submittingOrder ? null : _submitOrder,
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                    child: Text(_submittingOrder ? 'Submitting...' : 'Submit Order'),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

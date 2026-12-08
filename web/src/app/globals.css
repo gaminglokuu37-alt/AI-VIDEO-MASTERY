@@ -2,28 +2,26 @@
 
 :root {
   --bg-primary: #09090b;
-  --bg-secondary: #0e0e12;
-  --bg-card: #121216;
-  --bg-elevated: #18181d;
+  --bg-secondary: #0d0d11;
+  --bg-card: rgba(24, 24, 29, 0.68);
+  --bg-elevated: rgba(32, 32, 39, 0.82);
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
-  --border-subtle: #27272a;
-  --border-strong: #3f3f46;
-  --accent-primary: #8b5cf6;
-  --accent-secondary: #3b82f6;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.15);
 }
 
 html.light {
   --bg-primary: #fafafa;
   --bg-secondary: #f4f4f5;
-  --bg-card: #ffffff;
-  --bg-elevated: #f4f4f5;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-elevated: rgba(244, 244, 245, 0.92);
   --text-primary: #09090b;
   --text-secondary: #52525b;
   --text-muted: #71717a;
-  --border-subtle: #e4e4e7;
-  --border-strong: #d4d4d8;
+  --border-subtle: rgba(9, 9, 11, 0.08);
+  --border-strong: rgba(9, 9, 11, 0.16);
 }
 
 @theme inline {
@@ -46,20 +44,22 @@ body {
   color: var(--text-primary);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .avm-surface {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  transition: border-color 0.22s ease, transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .avm-surface-elevated {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
-  border-radius: 20px;
+  border-radius: 24px;
+  backdrop-filter: blur(24px);
 }
 
 .avm-gradient-text {
@@ -79,7 +79,7 @@ html.light .avm-gradient-btn {
 }
 
 .avm-gradient-btn:hover {
-  opacity: 0.9;
+  opacity: 0.92;
   transform: translateY(-1px);
 }
 
@@ -88,13 +88,13 @@ html.light .avm-gradient-btn {
 }
 
 .avm-fade-in {
-  animation: avmFade 0.25s ease-out both;
+  animation: avmFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes avmFade {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;

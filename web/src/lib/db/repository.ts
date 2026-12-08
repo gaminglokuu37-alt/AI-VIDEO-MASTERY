@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { createInitialSeedDatabase, type LocalDatabaseSchema, type StoredUserRecord } from '@/lib/db/seed-data';
 import { hashPassword, verifyPassword } from '@/lib/auth/crypto';
 import { getSupabaseAdminClient, isSupabaseConfigured } from '@/lib/supabase/config';
+import { SupabaseRepository } from '@/lib/db/supabase-repo';
 import type {
   AiProviderConfig,
   AppVersion,
@@ -978,8 +979,9 @@ class LocalJsonRepository {
   }
 }
 
-const repoInstance = new LocalJsonRepository();
+const localRepoInstance = new LocalJsonRepository();
+const supabaseRepoInstance = new SupabaseRepository();
 
-export function getRepository(): LocalJsonRepository {
-  return repoInstance;
+export function getRepository(): LocalJsonRepository | SupabaseRepository {
+  return isSupabaseConfigured() ? supabaseRepoInstance : localRepoInstance;
 }

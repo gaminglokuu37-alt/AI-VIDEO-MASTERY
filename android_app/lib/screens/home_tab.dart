@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/services/api_client.dart';
+import '../core/theme/shimmer.dart';
 import '../core/theme/world_palettes.dart';
 
 class HomeTab extends StatefulWidget {
@@ -104,11 +105,10 @@ class _HomeTabState extends State<HomeTab> {
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   gradient: const RadialGradient(
                     center: Alignment(0.8, -0.6),
                     radius: 1.2,
-                    colors: [Color(0x368B5CF6), Color(0xFF121216)],
+                    colors: [Color(0x3C8B5CF6), Color(0xFF121216)],
                   ),
                 ),
                 child: Row(
@@ -153,13 +153,10 @@ class _HomeTabState extends State<HomeTab> {
               Column(
                 children: List.generate(
                   3,
-                  (_) => Container(
-                    height: 82,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                  (_) => const ShimmerBox(
+                    height: 78,
+                    radius: 20,
+                    margin: EdgeInsets.only(bottom: 12),
                   ),
                 ),
               )
@@ -174,7 +171,6 @@ class _HomeTabState extends State<HomeTab> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                       gradient: RadialGradient(
                         center: const Alignment(0.9, -0.5),
                         radius: 1.0,

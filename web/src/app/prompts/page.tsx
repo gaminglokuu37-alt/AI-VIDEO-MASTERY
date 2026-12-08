@@ -163,7 +163,7 @@ export default function PromptsMarketplacePage() {
         {loading ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="avm-surface h-64 animate-pulse p-5" />
+              <div key={n} className="avm-shimmer h-64 rounded-[20px] p-5" />
             ))}
           </div>
         ) : prompts.length === 0 ? (

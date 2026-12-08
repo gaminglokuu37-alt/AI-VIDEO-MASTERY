@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { assetPath } from '@/lib/assets';
 
 export function SiteFooter() {
   return (
@@ -6,7 +7,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-6 py-10">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
-            <img src="/images/logo.svg" alt="AI Video Mastery" className="h-7 w-7 rounded-lg" />
+            <img src={assetPath('/images/logo.svg')} alt="AI Video Mastery" className="h-7 w-7 rounded-lg" />
             <div>
               <p className="text-xs font-bold tracking-tight">AI VIDEO MASTERY</p>
               <p className="text-[11px] text-[var(--text-muted)]">Create Better. Create Smarter.</p>

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getRepository } from '@/lib/db/repository';
-
-export const dynamic = 'force-dynamic';
+import { assetPath } from '@/lib/assets';
 
 export const metadata: Metadata = {
   title: 'Blog',
@@ -25,7 +24,7 @@ export default async function BlogPage() {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {posts.map((post) => (
           <article key={post.id} className="avm-surface overflow-hidden rounded-3xl">
-            <img src={post.coverImage} alt={post.title} className="h-52 w-full object-cover" />
+            <img src={assetPath(post.coverImage)} alt={post.title} className="h-52 w-full object-cover" />
             <div className="p-6">
               <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                 <span className="rounded-full bg-blue-500/15 px-3 py-1 font-semibold text-blue-300">

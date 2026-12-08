@@ -5,8 +5,6 @@ import { getRepository } from '@/lib/db/repository';
 import { VIDEO_AD_TYPES } from '@/lib/constants';
 import { AppGateBanner } from '@/components/ui/AppGateBanner';
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: 'Explore Services',
   description: 'Business Video Ad Services, AI Voice-over, Thumbnail Design, Logo, Brand Identity, Video Editing & more.',

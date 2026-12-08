@@ -6,6 +6,7 @@ import type { Category, PromptItem } from '@/types/domain';
 import { useApp } from '@/components/providers/AppProvider';
 import { AppGateBanner } from '@/components/ui/AppGateBanner';
 import { getWorldForKey } from '@/lib/worlds';
+import { STATIC_CATEGORIES, STATIC_PROMPTS } from '@/lib/static-catalog';
 
 interface PromptWithLock extends PromptItem {
   lockedOnWeb?: boolean;
@@ -13,8 +14,8 @@ interface PromptWithLock extends PromptItem {
 
 export default function PromptsMarketplacePage() {
   const { openAppInvite } = useApp();
-  const [prompts, setPrompts] = useState<PromptWithLock[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [prompts, setPrompts] = useState<PromptWithLock[]>(STATIC_PROMPTS);
+  const [categories, setCategories] = useState<Category[]>(STATIC_CATEGORIES);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,14 +32,37 @@ export default function PromptsMarketplacePage() {
         if (selectedCategory !== 'all') params.set('category', selectedCategory);
         if (search.trim()) params.set('search', search.trim());
         const res = await fetch(`/api/prompts?${params.toString()}`);
-        const data = await res.json();
-        if (active && res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (active && res.ok && contentType.includes('application/json')) {
+          const data = await res.json();
           setPrompts(data.prompts || []);
           setCategories(data.categories || []);
           setFullAccessUnlocked(Boolean(data.fullAccessUnlocked));
+          return;
         }
+      } catch {
+        // Static export fallback below
       } finally {
         if (active) setLoading(false);
+      }
+
+      if (active) {
+        let filtered = [...STATIC_PROMPTS];
+        if (selectedCategory !== 'all') {
+          filtered = filtered.filter((p) => p.categoryId === selectedCategory);
+        }
+        if (search.trim()) {
+          const q = search.trim().toLowerCase();
+          filtered = filtered.filter(
+            (p) =>
+              p.title.toLowerCase().includes(q) ||
+              p.description.toLowerCase().includes(q) ||
+              p.tags.some((t) => t.toLowerCase().includes(q))
+          );
+        }
+        setPrompts(filtered);
+        setCategories(STATIC_CATEGORIES);
+        setFullAccessUnlocked(false);
       }
     }
     void load();

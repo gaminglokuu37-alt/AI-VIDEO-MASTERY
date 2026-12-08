@@ -10,6 +10,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import type { AppVersion } from '@/types/domain';
+import { assetPath } from '@/lib/assets';
 
 export default function DownloadAppPage() {
   const [latest, setLatest] = useState<AppVersion | null>(null);
@@ -65,7 +66,7 @@ export default function DownloadAppPage() {
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3">
-              <img src="/images/logo.svg" alt="AI Video Mastery App Logo" className="h-14 w-14 rounded-2xl shadow-lg" />
+              <img src={assetPath('/images/logo.svg')} alt="AI Video Mastery App Logo" className="h-14 w-14 rounded-2xl shadow-lg" />
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-300">
                   Free Launch Edition • No Subscription
@@ -126,9 +127,9 @@ export default function DownloadAppPage() {
           </div>
 
           <div className="grid grid-cols-3 gap-3 lg:col-span-5">
-            <img src="/images/app-screen-1.svg" alt="App Home Screen" className="rounded-2xl border border-[var(--border-subtle)]" />
-            <img src="/images/app-screen-2.svg" alt="App Create Studio" className="rounded-2xl border border-[var(--border-subtle)]" />
-            <img src="/images/app-screen-3.svg" alt="App Projects Tracker" className="rounded-2xl border border-[var(--border-subtle)]" />
+            <img src={assetPath('/images/app-screen-1.svg')} alt="App Home Screen" className="rounded-2xl border border-[var(--border-subtle)]" />
+            <img src={assetPath('/images/app-screen-2.svg')} alt="App Create Studio" className="rounded-2xl border border-[var(--border-subtle)]" />
+            <img src={assetPath('/images/app-screen-3.svg')} alt="App Projects Tracker" className="rounded-2xl border border-[var(--border-subtle)]" />
           </div>
         </div>
       </div>

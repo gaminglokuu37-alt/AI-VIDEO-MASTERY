@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { assetPath } from '@/lib/assets';
 
 const RAIL_LINKS = [
   { href: '/', label: 'Home', icon: Home },
@@ -54,7 +55,7 @@ export function SiteHeader() {
             className="mb-4 flex h-11 items-center gap-3 overflow-hidden rounded-2xl px-2 transition hover:bg-[var(--bg-card)]"
           >
             <img
-              src="/images/logo.svg"
+              src={assetPath('/images/logo.svg')}
               alt="AI Video Mastery"
               className="h-7 w-7 shrink-0 rounded-lg"
             />
@@ -153,7 +154,7 @@ export function SiteHeader() {
       {/* Mobile Header */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
         <Link href="/" className="flex items-center gap-2.5">
-          <img src="/images/logo.svg" alt="AI Video Mastery" className="h-8 w-8 rounded-lg" />
+          <img src={assetPath('/images/logo.svg')} alt="AI Video Mastery" className="h-8 w-8 rounded-lg" />
           <span className="text-sm font-bold tracking-tight">AI VIDEO MASTERY</span>
         </Link>
 

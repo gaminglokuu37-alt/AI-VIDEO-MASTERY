@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Download, Film, Sparkles, Wand2 } from 'lucide-react';
 import { getRepository } from '@/lib/db/repository';
 import { getWorldForKey } from '@/lib/worlds';
-
-export const dynamic = 'force-dynamic';
+import { assetPath } from '@/lib/assets';
 
 export default async function HomePage() {
   const repo = getRepository();
@@ -180,7 +179,7 @@ export default async function HomePage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {featuredPortfolio.map((item) => (
               <div key={item.id} className="avm-surface overflow-hidden">
-                <img src={item.thumbnailUrl} alt={item.title} className="h-36 w-full object-cover" />
+                <img src={assetPath(item.thumbnailUrl)} alt={item.title} className="h-36 w-full object-cover" />
                 <div className="p-4">
                   <p className="text-xs font-semibold">{item.title}</p>
                   <p className="mt-1 text-[11px] text-[var(--text-muted)]">{item.metrics}</p>

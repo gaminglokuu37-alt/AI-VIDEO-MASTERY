@@ -6,6 +6,7 @@ import { CheckCircle2, Clock, Lock, Send, UploadCloud } from 'lucide-react';
 import type { ServiceItem } from '@/types/domain';
 import { VIDEO_AD_TYPES } from '@/lib/constants';
 import { useApp } from '@/components/providers/AppProvider';
+import { assetPath } from '@/lib/assets';
 
 export function ServiceDetailClient({ service }: { service: ServiceItem }) {
   const { user, openAppInvite, permissions } = useApp();
@@ -108,7 +109,7 @@ export function ServiceDetailClient({ service }: { service: ServiceItem }) {
         <div className="lg:col-span-5">
           <div className="avm-surface rounded-3xl p-6">
             <img
-              src={service.coverImage}
+              src={assetPath(service.coverImage)}
               alt={service.title}
               className="h-48 w-full rounded-2xl object-cover"
             />

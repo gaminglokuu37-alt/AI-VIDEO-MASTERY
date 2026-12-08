@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { getWorldForKey } from '@/lib/worlds';
+import { AI_TOOLS_CATALOG } from '@/lib/constants';
 
 interface ToolInfo {
   key: string;
@@ -48,7 +49,9 @@ const QUICK_PRESETS = [
 
 export default function ToolsPage() {
   const { openAppInvite } = useApp();
-  const [tools, setTools] = useState<ToolInfo[]>([]);
+  const [tools, setTools] = useState<ToolInfo[]>(
+    AI_TOOLS_CATALOG.map((t) => ({ ...t, fields: [...t.fields] }))
+  );
   const [activeKey, setActiveKey] = useState('video-script');
   const [promptInput, setPromptInput] = useState('');
   const [aiConfigured, setAiConfigured] = useState(false);
@@ -63,12 +66,26 @@ export default function ToolsPage() {
 
   useEffect(() => {
     async function load() {
-      const res = await fetch('/api/ai/generate');
+      try {
+        const res = await fetch('/api/ai/generate');
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setSetupInfo([
+          'You are viewing the static GitHub Pages deployment.',
+          'AI Creator Tools require the Next.js backend server with GEMINI_API_KEY or OPENAI_API_KEY configured.',
+          'Run the backend server locally or deploy it to Vercel/Node, or use the AI Video Mastery Android App.',
+        ]);
+        return;
+      }
       const data = await res.json();
-      if (res.ok) {
-        setTools(data.tools || []);
-        setAiConfigured(Boolean(data.aiStatus?.apiKeyConfigured));
-        setFullUnlocked(Boolean(data.fullSuiteUnlocked));
+          setTools(data.tools || []);
+          setAiConfigured(Boolean(data.aiStatus?.apiKeyConfigured));
+          setFullUnlocked(Boolean(data.fullSuiteUnlocked));
+        }
+      } catch {
+        // Static GitHub Pages fallback keeps AI_TOOLS_CATALOG
       }
     }
     void load();
@@ -94,6 +111,15 @@ export default function ToolsPage() {
           inputs: { prompt: promptInput.trim() },
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setSetupInfo([
+          'You are viewing the static GitHub Pages deployment.',
+          'AI Creator Tools require the Next.js backend server with GEMINI_API_KEY or OPENAI_API_KEY configured.',
+          'Run the backend server locally or deploy it to Vercel/Node, or use the AI Video Mastery Android App.',
+        ]);
+        return;
+      }
       const data = await res.json();
       if (res.status === 403 && data.code === 'APP_ONLY_FEATURE') {
         openAppInvite(currentTool?.title || 'AI Creator Tool', data.error);

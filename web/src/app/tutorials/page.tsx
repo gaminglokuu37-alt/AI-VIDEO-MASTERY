@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen, Clock, Lock } from 'lucide-react';
 import { getRepository } from '@/lib/db/repository';
-
-export const dynamic = 'force-dynamic';
+import { assetPath } from '@/lib/assets';
 
 export const metadata: Metadata = {
   title: 'Tutorials',
@@ -27,7 +26,7 @@ export default async function TutorialsPage() {
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {tutorials.map((tut) => (
           <article key={tut.id} className="avm-surface flex flex-col overflow-hidden rounded-3xl">
-            <img src={tut.coverImage} alt={tut.title} className="h-44 w-full object-cover" />
+            <img src={assetPath(tut.coverImage)} alt={tut.title} className="h-44 w-full object-cover" />
             <div className="flex flex-1 flex-col p-6">
               <div className="flex items-center justify-between text-xs">
                 <span className="rounded-full bg-violet-500/15 px-2.5 py-1 font-semibold text-violet-300">

@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation';
 import { getRepository } from '@/lib/db/repository';
 import { ServiceDetailClient } from '@/components/services/ServiceDetailClient';
 
-export const dynamic = 'force-dynamic';
+export async function generateStaticParams() {
+  const repo = getRepository();
+  const services = await repo.listServices();
+  return services.map((s) => ({ slug: s.slug }));
+}
 
 export async function generateMetadata({
   params,

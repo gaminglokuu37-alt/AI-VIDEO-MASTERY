@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LogIn } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { assetPath } from '@/lib/assets';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function LoginPage() {
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
       <div className="avm-surface rounded-3xl p-7 sm:p-8">
         <div className="text-center">
-          <img src="/images/logo.svg" alt="AI Video Mastery" className="mx-auto h-12 w-12 rounded-2xl" />
+          <img src={assetPath('/images/logo.svg')} alt="AI Video Mastery" className="mx-auto h-12 w-12 rounded-2xl" />
           <h1 className="mt-4 text-2xl font-extrabold">Sign In</h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Use one unified account for both Website and Android App.

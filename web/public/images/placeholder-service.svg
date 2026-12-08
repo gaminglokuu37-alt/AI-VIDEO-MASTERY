@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <rect width="800" height="480" rx="20" fill="#0B1020"/>
+  <rect x="80" y="80" width="640" height="320" rx="18" fill="#11182D" stroke="#3B82F6" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="400" y="235" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="26" font-weight="800">CREATIVE PRODUCTION SERVICE</text>
+  <text x="400" y="272" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16">AI Video Mastery Studio</text>
+</svg>

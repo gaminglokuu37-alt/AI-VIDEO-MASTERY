@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="20" fill="#0A0F1E"/>
+  <rect x="60" y="60" width="680" height="330" rx="18" fill="#111931" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="400" y="210" text-anchor="middle" fill="#60A5FA" font-family="system-ui, sans-serif" font-size="28" font-weight="800">15-SECOND AD STRUCTURE</text>
+  <text x="400" y="255" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="16">Hook (0-3s) → Proof (3-10s) → Offer CTA (10-15s)</text>
+</svg>

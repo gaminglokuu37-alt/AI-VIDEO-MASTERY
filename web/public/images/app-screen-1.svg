@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 720" fill="none">
+  <rect width="360" height="720" rx="40" fill="#070913" stroke="#334155" stroke-width="4"/>
+  <rect x="20" y="50" width="320" height="90" rx="20" fill="#121931" stroke="#8B5CF6" stroke-opacity="0.4"/>
+  <text x="40" y="88" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Welcome back, Creator</text>
+  <text x="40" y="114" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">All Creator Tools Unlocked Free</text>
+  <rect x="20" y="160" width="152" height="110" rx="18" fill="#161F3D" stroke="#3B82F6" stroke-opacity="0.4"/>
+  <rect x="188" y="160" width="152" height="110" rx="18" fill="#161F3D" stroke="#8B5CF6" stroke-opacity="0.4"/>
+  <text x="36" y="205" fill="#A78BFA" font-family="system-ui, sans-serif" font-size="14" font-weight="700">11 AI Tools</text>
+  <text x="36" y="230" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Scripts &amp; Prompts</text>
+  <text x="204" y="205" fill="#60A5FA" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Video Ad Studio</text>
+  <text x="204" y="230" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Custom Orders</text>
+  <rect x="20" y="290" width="320" height="140" rx="20" fill="#11182D" stroke="#8B5CF6" stroke-opacity="0.35"/>
+  <text x="40" y="330" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Popular Veo &amp; Flow Prompts</text>
+  <rect x="40" y="350" width="280" height="22" rx="8" fill="#1E293B"/>
+  <rect x="40" y="384" width="220" height="22" rx="8" fill="#1E293B"/>
+  <rect x="20" y="635" width="320" height="60" rx="24" fill="#11182D" stroke="#3B82F6" stroke-opacity="0.3"/>
+  <text x="180" y="670" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Home • Explore • Create • Projects • Profile</text>
+</svg>

@@ -1,0 +1,5 @@
+# Copy this file to android/key.properties before building a signed release APK
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=avm-release-key
+storeFile=../avm-release-keystore.jks

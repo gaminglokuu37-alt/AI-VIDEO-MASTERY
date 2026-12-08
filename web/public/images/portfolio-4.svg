@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <rect width="800" height="480" rx="24" fill="#070B17"/>
+  <circle cx="520" cy="160" r="190" fill="#7C3AED" fill-opacity="0.22"/>
+  <rect x="120" y="95" width="560" height="290" rx="22" fill="#12182D" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="400" y="235" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="30" font-weight="800">FASHION &amp; APPAREL REEL</text>
+  <text x="400" y="275" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="16">Beat-Synced Transitions • Brand Identity</text>
+</svg>

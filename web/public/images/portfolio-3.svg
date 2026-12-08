@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <rect width="800" height="480" rx="24" fill="#0B1020"/>
+  <circle cx="400" cy="240" r="220" fill="#8B5CF6" fill-opacity="0.14"/>
+  <rect x="100" y="85" width="600" height="310" rx="22" fill="#131B33" stroke="#8B5CF6" stroke-opacity="0.5" stroke-width="2"/>
+  <path d="M220 275L320 175L410 245L510 155L580 275H220Z" fill="#3B82F6" fill-opacity="0.35" stroke="#A78BFA" stroke-width="3" stroke-linejoin="round"/>
+  <text x="400" y="335" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="22" font-weight="700">REAL ESTATE &amp; ARCHITECTURE</text>
+</svg>

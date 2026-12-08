@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 720" fill="none">
+  <rect width="360" height="720" rx="40" fill="#070913" stroke="#334155" stroke-width="4"/>
+  <text x="32" y="75" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="22" font-weight="800">AI Creator Studio</text>
+  <text x="32" y="102" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">11 Real AI Generators &amp; Prompt Builders</text>
+  <rect x="24" y="128" width="312" height="76" rx="18" fill="#131B34" stroke="#8B5CF6" stroke-opacity="0.45"/>
+  <text x="44" y="162" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">AI Video Script Generator</text>
+  <text x="44" y="185" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">Hook, scenes, voiceover &amp; CTA</text>
+  <rect x="24" y="218" width="312" height="76" rx="18" fill="#131B34" stroke="#3B82F6" stroke-opacity="0.45"/>
+  <text x="44" y="252" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Ad Script &amp; Product Copy</text>
+  <text x="44" y="275" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">Commercial-grade conversion frameworks</text>
+  <rect x="24" y="308" width="312" height="76" rx="18" fill="#131B34" stroke="#06B6D4" stroke-opacity="0.45"/>
+  <text x="44" y="342" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Content Calendar Generator</text>
+  <text x="44" y="365" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">30-day multi-platform schedule</text>
+  <rect x="24" y="420" width="312" height="52" rx="16" fill="#7C3AED"/>
+  <text x="180" y="451" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Generate with AI</text>
+</svg>

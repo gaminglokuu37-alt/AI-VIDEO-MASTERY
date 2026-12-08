@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="20" fill="#0B1020"/>
+  <rect x="60" y="60" width="680" height="330" rx="18" fill="#151C36" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="400" y="215" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="26" font-weight="800">CHARACTER DNA WORKFLOW</text>
+  <text x="400" y="255" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16">Multi-Scene Consistency for Storytelling Prompts</text>
+</svg>

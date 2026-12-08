@@ -1,0 +1,81 @@
+import crypto from 'node:crypto';
+import type { PlatformType, UserRole } from '@/types/domain';
+
+const DEFAULT_DEV_AUTH_SECRET = 'avm-local-dev-auth-secret-do-not-use-in-prod-2026';
+const DEFAULT_DEV_APP_SECRET = 'avm-android-v1-client-secret';
+
+function getAuthSecret(): string {
+  return process.env.AUTH_SECRET || DEFAULT_DEV_AUTH_SECRET;
+}
+
+export function getAndroidAppClientSecret(): string {
+  return process.env.ANDROID_APP_CLIENT_SECRET || DEFAULT_DEV_APP_SECRET;
+}
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const [salt, keyHex] = storedHash.split(':');
+  if (!salt || !keyHex) return false;
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  const derivedBuf = crypto.scryptSync(password, salt, 64);
+  if (keyBuf.length !== derivedBuf.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derivedBuf);
+}
+
+export interface SessionTokenPayload {
+  sub: string;
+  email: string;
+  role: UserRole;
+  exp: number;
+}
+
+export function signSessionToken(payload: Omit<SessionTokenPayload, 'exp'>, ttlSeconds = 60 * 60 * 24 * 7): string {
+  const fullPayload: SessionTokenPayload = {
+    ...payload,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+  };
+  const body = Buffer.from(JSON.stringify(fullPayload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getAuthSecret()).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+export function verifySessionToken(token: string): SessionTokenPayload | null {
+  if (!token || !token.includes('.')) return null;
+  const [body, sig] = token.split('.');
+  if (!body || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', getAuthSecret()).update(body).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as SessionTokenPayload;
+    if (!parsed.sub || !parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Server-side platform verification.
+ * Web browser requests never carry a valid Android app client secret.
+ */
+export function detectVerifiedPlatform(headers: Headers): PlatformType {
+  const requested = headers.get('x-avm-platform');
+  const appSecret = headers.get('x-avm-app-key');
+  if (requested === 'android-app' && appSecret) {
+    const expected = Buffer.from(getAndroidAppClientSecret());
+    const provided = Buffer.from(appSecret);
+    if (expected.length === provided.length && crypto.timingSafeEqual(expected, provided)) {
+      return 'android-app';
+    }
+  }
+  return 'web';
+}

@@ -660,8 +660,8 @@ export function createInitialSeedDatabase(): LocalDatabaseSchema {
     {
       id: adminUserId,
       email: adminEmail,
-      fullName: 'Platform Administrator',
-      phone: '+94 77 000 0000',
+      fullName: 'Senura Milshan',
+      phone: '0712480526',
       companyName: 'AI Video Mastery Studio',
       role: 'super_admin',
       themePreference: 'dark',

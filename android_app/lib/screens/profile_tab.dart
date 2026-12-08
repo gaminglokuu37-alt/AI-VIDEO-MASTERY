@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/config/app_config.dart';
 import '../core/services/api_client.dart';
 
@@ -48,7 +49,7 @@ class _ProfileTabState extends State<ProfileTab> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Support'),
+        title: const Text('Support — Senura Milshan'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -62,8 +63,8 @@ class _ProfileTabState extends State<ProfileTab> {
           FilledButton(
             onPressed: () async {
               await widget.api.createSupportTicket({
-                'name': widget.user?['fullName'] ?? 'Android User',
-                'email': widget.user?['email'] ?? 'user@aivideomastery.com',
+                'name': widget.user?['fullName'] ?? 'Senura Milshan',
+                'email': widget.user?['email'] ?? 'senuradigital@gmail.com',
                 'subject': subj.text.trim(),
                 'message': msg.text.trim(),
               });
@@ -130,8 +131,39 @@ class _ProfileTabState extends State<ProfileTab> {
               ),
               ListTile(
                 leading: const Icon(Icons.support_agent_outlined, size: 20),
-                title: const Text('Support', style: TextStyle(fontSize: 14)),
+                title: const Text('Support Ticket', style: TextStyle(fontSize: 14)),
+                subtitle: const Text('Send a ticket to the studio', style: TextStyle(fontSize: 12, color: Color(0xFF71717A))),
                 onTap: _openSupportDialog,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Column(
+            children: [
+              const ListTile(
+                leading: Icon(Icons.person_pin_outlined, size: 20),
+                title: Text('Founder & Creator', style: TextStyle(fontSize: 14)),
+                subtitle: Text('Senura Milshan', style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA))),
+              ),
+              ListTile(
+                leading: const Icon(Icons.chat_outlined, size: 20),
+                title: const Text('Business WhatsApp', style: TextStyle(fontSize: 14)),
+                subtitle: const Text('0712480526', style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA))),
+                onTap: () => launchUrl(Uri.parse('https://wa.me/94712480526'), mode: LaunchMode.externalApplication),
+              ),
+              ListTile(
+                leading: const Icon(Icons.chat_bubble_outline, size: 20),
+                title: const Text('Private WhatsApp', style: TextStyle(fontSize: 14)),
+                subtitle: const Text('0789991752', style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA))),
+                onTap: () => launchUrl(Uri.parse('https://wa.me/94789991752'), mode: LaunchMode.externalApplication),
+              ),
+              ListTile(
+                leading: const Icon(Icons.mail_outline, size: 20),
+                title: const Text('Business Email', style: TextStyle(fontSize: 14)),
+                subtitle: const Text('senuradigital@gmail.com', style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA))),
+                onTap: () => launchUrl(Uri.parse('mailto:senuradigital@gmail.com')),
               ),
             ],
           ),

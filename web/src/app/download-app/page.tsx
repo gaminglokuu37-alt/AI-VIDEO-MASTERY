@@ -2,9 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  AlertCircle,
   CheckCircle2,
+  Clock,
   Download,
+  Mail,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -19,12 +21,19 @@ export default function DownloadAppPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   async function loadVersionInfo() {
-    const res = await fetch('/api/app-version', { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      setLatest(data.latest);
-      setApkBuilt(Boolean(data.apkBuilt));
+    try {
+      const res = await fetch('/api/app-version', { cache: 'no-store' });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        const data = await res.json();
+        setLatest(data.latest);
+        setApkBuilt(Boolean(data.apkBuilt));
+        return;
+      }
+    } catch {
+      // Static deployment fallback
     }
+    setApkBuilt(false);
   }
 
   useEffect(() => {
@@ -38,11 +47,9 @@ export default function DownloadAppPage() {
       const targetUrl = latest?.apkUrl || '/api/apk/download';
       const res = await fetch(targetUrl);
       const contentType = res.headers.get('content-type') || '';
-      if (!res.ok || contentType.includes('application/json')) {
-        const data = await res.json();
+      if (!res.ok || contentType.includes('application/json') || contentType.includes('text/html')) {
         setNotice(
-          data.message ||
-            'APK binary has not been compiled in this server environment yet. Follow the release build guide in docs/ANDROID_APK_BUILD_GUIDE.md.'
+          'APK Build Coming Soon — The signed Android release package is being finalized. Message Senura Milshan on Business WhatsApp (0712480526) or email senuradigital@gmail.com for early access.'
         );
         return;
       }
@@ -54,7 +61,9 @@ export default function DownloadAppPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      setNotice('Network error while checking APK download.');
+      setNotice(
+        'APK Build Coming Soon — Contact Business WhatsApp (0712480526) or senuradigital@gmail.com for the latest release build.'
+      );
     } finally {
       setDownloading(false);
     }
@@ -91,36 +100,70 @@ export default function DownloadAppPage() {
                 <p className="mt-0.5 text-sm font-bold">{latest?.fileSize || '24.8 MB'}</p>
               </div>
               <div className="rounded-2xl bg-black/25 p-3">
-                <p className="text-xs text-[var(--text-muted)]">Build Status</p>
+                <p className="text-xs text-[var(--text-muted)]">Status</p>
                 <p className={`mt-0.5 text-sm font-bold ${apkBuilt ? 'text-emerald-400' : 'text-amber-300'}`}>
-                  {apkBuilt ? 'APK Ready' : 'Source Ready'}
+                  {apkBuilt ? 'APK Ready' : 'Coming Soon'}
                 </p>
               </div>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleDownloadApk}
-                disabled={downloading}
-                className="avm-gradient-btn inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold disabled:opacity-60"
-              >
-                <Download className="h-4 w-4" />
-                {downloading ? 'Checking APK...' : `Download APK (v${latest?.versionName || '1.0.0'})`}
-              </button>
+              {apkBuilt ? (
+                <button
+                  type="button"
+                  onClick={handleDownloadApk}
+                  disabled={downloading}
+                  className="avm-gradient-btn inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold disabled:opacity-60"
+                >
+                  <Download className="h-4 w-4" />
+                  {downloading ? 'Downloading...' : `Download APK (v${latest?.versionName || '1.0.0'})`}
+                </button>
+              ) : (
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-5 py-3 text-sm font-semibold text-amber-200">
+                  <Clock className="h-4 w-4" />
+                  APK Build Coming Soon
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => void loadVersionInfo()}
-                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] px-4 py-3.5 text-sm font-semibold hover:bg-white/5"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] px-4 py-3 text-sm font-semibold hover:bg-white/5"
               >
                 <RefreshCw className="h-4 w-4" />
-                Check for Updates
+                Check Status
               </button>
             </div>
 
+            {!apkBuilt && (
+              <div className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-4">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  Need early APK access or direct assistance from Senura Milshan?
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2.5 text-xs">
+                  <a
+                    href="https://wa.me/94712480526"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3.5 py-2 font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Business WhatsApp: 0712480526
+                  </a>
+                  <a
+                    href="mailto:senuradigital@gmail.com"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3.5 py-2 font-semibold text-violet-300 hover:bg-violet-500/25"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    senuradigital@gmail.com
+                  </a>
+                </div>
+              </div>
+            )}
+
             {notice && (
               <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{notice}</span>
               </div>
             )}
@@ -148,7 +191,7 @@ export default function DownloadAppPage() {
           <ul className="mt-4 space-y-2 text-xs text-[var(--text-secondary)]">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              5-Tab Hidara-inspired navigation (Home, Explore, Create, My Projects, Profile)
+              4-Icon Floating Bottom Navigation (Home, Studio, Library, Profile)
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -156,7 +199,7 @@ export default function DownloadAppPage() {
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Dark Navy &amp; Light Theme support
+              Dark &amp; Light Theme support
             </li>
           </ul>
         </div>
@@ -167,10 +210,10 @@ export default function DownloadAppPage() {
             Android APK Installation Steps
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-4 text-sm text-[var(--text-secondary)]">
-            <li>Tap <strong>Download APK</strong> above to save the signed release package.</li>
+            <li>Tap <strong>Download APK</strong> once the release build is published.</li>
             <li>Open the downloaded `.apk` file from your browser or Android Files app.</li>
             <li>If prompted, tap <strong>Settings → Allow from this source</strong> for safe sideloading.</li>
-            <li>Tap <strong>Install</strong> and sign in with your existing AI Video Mastery account.</li>
+            <li>Tap <strong>Install</strong> and sign in with your AI Video Mastery account.</li>
           </ol>
         </div>
       </div>

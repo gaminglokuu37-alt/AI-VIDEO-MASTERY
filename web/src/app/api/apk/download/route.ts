@@ -11,7 +11,7 @@ export async function GET() {
         available: false,
         code: 'APK_BUILD_REQUIRED',
         message:
-          'Release APK binary has not been compiled in this server environment because Flutter & Android SDK are not installed here. Build and sign the APK from android_app/ using the included release guide, then place it at web/storage/apk/ai-video-mastery-release.apk (or update apk_url in Admin → App Versions).',
+          'APK Build Coming Soon — Contact Senura Milshan on Business WhatsApp (0712480526) or senuradigital@gmail.com for early access, or place the signed APK at web/storage/apk/ai-video-mastery-release.apk.',
         buildGuidePath: 'docs/ANDROID_APK_BUILD_GUIDE.md',
       },
       { status: 404 }

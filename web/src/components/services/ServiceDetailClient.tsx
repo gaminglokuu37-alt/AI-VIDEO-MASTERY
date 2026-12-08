@@ -188,7 +188,7 @@ export function ServiceDetailClient({ service }: { service: ServiceItem }) {
                   type="email"
                   value={form.contactEmail}
                   onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-                  placeholder="you@brand.com"
+                  placeholder="senuradigital@gmail.com"
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3.5 py-2.5 text-sm outline-none focus:border-violet-400"
                 />
               </div>
@@ -198,7 +198,7 @@ export function ServiceDetailClient({ service }: { service: ServiceItem }) {
                   required
                   value={form.contactPhone}
                   onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
-                  placeholder="+94 77 000 0000"
+                  placeholder="0712480526"
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3.5 py-2.5 text-sm outline-none focus:border-violet-400"
                 />
               </div>

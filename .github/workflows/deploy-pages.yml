@@ -36,7 +36,8 @@ jobs:
         working-directory: web
         env:
           NODE_ENV: production
-        run: npm run build
+          GITHUB_PAGES: "true"
+        run: npm run build:pages
 
       - name: Add .nojekyll for Next.js _next assets
         run: touch web/out/.nojekyll

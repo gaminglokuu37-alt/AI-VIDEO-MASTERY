@@ -75,6 +75,12 @@ jobs:
         working-directory: android_app
         run: flutter pub get
 
+      - name: Run Flutter analyze and tests
+        working-directory: android_app
+        run: |
+          flutter analyze
+          flutter test
+
       - name: Build Release APK
         working-directory: android_app
         env:

@@ -20,6 +20,8 @@ export default function DownloadAppPage() {
   const [downloading, setDownloading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const [apkUrl, setApkUrl] = useState<string>('/api/apk/download');
+
   async function loadVersionInfo() {
     try {
       const res = await fetch('/api/app-version', { cache: 'no-store' });
@@ -28,10 +30,23 @@ export default function DownloadAppPage() {
         const data = await res.json();
         setLatest(data.latest);
         setApkBuilt(Boolean(data.apkBuilt));
+        setApkUrl(data.latest?.apkUrl || '/api/apk/download');
         return;
       }
     } catch {
-      // Static deployment fallback
+      // Static GitHub Pages fallback below
+    }
+
+    try {
+      const staticApkUrl = assetPath('/downloads/ai-video-mastery-release.apk');
+      const headRes = await fetch(staticApkUrl, { method: 'HEAD', cache: 'no-store' });
+      if (headRes.ok) {
+        setApkBuilt(true);
+        setApkUrl(staticApkUrl);
+        return;
+      }
+    } catch {
+      // APK not built yet
     }
     setApkBuilt(false);
   }
@@ -44,7 +59,7 @@ export default function DownloadAppPage() {
     setDownloading(true);
     setNotice(null);
     try {
-      const targetUrl = latest?.apkUrl || '/api/apk/download';
+      const targetUrl = apkUrl;
       const res = await fetch(targetUrl);
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok || contentType.includes('application/json') || contentType.includes('text/html')) {

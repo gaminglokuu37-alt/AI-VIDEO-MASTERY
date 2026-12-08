@@ -90,12 +90,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3.5 text-[11px] text-[var(--text-muted)]">
-          <p className="font-semibold text-[var(--text-secondary)]">Demo Accounts (Local Dev):</p>
-          <p className="mt-1">Customer: creator@aivideomastery.com / Creator@12345</p>
-          <p>Admin: admin@aivideomastery.com / Admin@12345</p>
-        </div>
-
         <p className="mt-5 text-center text-xs text-[var(--text-secondary)]">
           New to AI Video Mastery?{' '}
           <Link href="/register" className="font-semibold text-violet-400 hover:underline">

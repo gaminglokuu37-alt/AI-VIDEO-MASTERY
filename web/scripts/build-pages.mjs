@@ -26,6 +26,13 @@ try {
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
+
+  const apkSrc = path.join(webDir, 'storage', 'apk', 'ai-video-mastery-release.apk');
+  if (fs.existsSync(apkSrc)) {
+    const apkDestDir = path.join(webDir, 'out', 'downloads');
+    fs.mkdirSync(apkDestDir, { recursive: true });
+    fs.copyFileSync(apkSrc, path.join(apkDestDir, 'ai-video-mastery-release.apk'));
+  }
 } finally {
   if (moved && fs.existsSync(stashDir)) {
     if (!fs.existsSync(apiDir)) {
